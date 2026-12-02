@@ -1,0 +1,1673 @@
+\documentclass[11pt]{article}
+\usepackage{fontspec}\setmainfont{TeX Gyre Termes}
+\usepackage{microtype,tabularx}
+\usepackage[a4paper,top=25mm,bottom=25mm,left=30mm,right=30mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,float}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
+\hypersetup{pdftitle={Local smooth conformal embeddings of four-dimensional Riemannian metrics in Euclidean nine-space},pdfauthor={Zirun Nie},bookmarksnumbered=true}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}\newtheorem{definition}[theorem]{Definition}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\dd}{\mathrm d}\newcommand{\pa}{\partial}
+\newcommand{\gam}{\gamma}\newcommand{\Sy}{\operatorname{Sym}}
+\newcommand{\im}{\operatorname{im}}\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\adj}{\operatorname{adj}}\newcommand{\id}{\mathrm{Id}}
+\newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\numberwithin{equation}{section}
+\allowdisplaybreaks[2]\setlength{\emergencystretch}{1.6em}
+
+\newcommand{\Z}{\mathbb{Z}}\newcommand{\T}{\mathbb{T}}
+\newcommand{\dif}{\mathrm d}\newcommand{\op}{\operatorname{Op}}
+\newcommand{\supp}{\operatorname{supp}}\newcommand{\wt}{\langle k\rangle_1}
+\numberwithin{equation}{section}
+\hypersetup{pdftitle={Conformal Embeddings in All Dimensions},pdfauthor={Zirun Nie},bookmarksnumbered=true}
+\setcounter{tocdepth}{1}\setlength{\emergencystretch}{4em}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Conformal Embeddings in All Dimensions\par}
+\vspace{3pt}{\large Complete Lean proofs of the sharp bounds in dimensions three and four\par}
+\vspace{7pt}{\large Zirun Nie\par}{\small Qiuzhen College, Tsinghua University\par}
+\vspace{2pt}{\small Research manuscript for review\par}
+\end{center}
+\begin{abstract}
+Every smooth Riemannian three-metric admits a local conformal embedding in $\R^5$, and every smooth four-metric admits one in $\R^9$. We give complete Lean~4 proofs of both existence theorems and of the obstructions in $\R^4$ and $\R^8$ that make the bounds sharp. In dimension three an explicit polynomial model yields a strictly hyperbolic linearization. In dimension four the conformal factor takes the place of a normal direction in Long's rank-six Gram tensor. The same rank drop that preserves the characteristic quartic prescribes the curvature at the base point. The formal proof realizes these data by an analytic reference embedding and proves that the nonlinear corrections converge in every derivative on one ball of positive radius. Together with isothermal coordinates and the theorem of Yang and Wang for $n\ge5$, these results determine the sharp local target dimension in every dimension. It is $n(n+1)/2-1$ for $n\ge2$ and one for $n=1$.
+\end{abstract}
+
+\section{Why five, why nine?}
+I was an undergraduate at Qiuzhen College when I read Yang and Wang's theorem. I kept looking at the hypothesis $n\ge5$ and putting the two smaller integers into their formula. Five and nine. Could I put a proof next to even one of those numbers? I asked Astra to try the three-dimensional case. Astra came back with a polynomial solution of the limiting equation. I could write both normal coordinates on one line. I wanted to know what else those two little quadratics could do.
+
+Here is what the numbers measure. A metric $g$ assigns a positive definite inner product $g_p$ to each tangent space, smoothly in $p$. With $N$ Euclidean coordinates we seek one smooth map $F$ near a given $p$ and one positive smooth function $\lambda$ there such that
+\[
+  \langle dF_xv,dF_xw\rangle=\lambda(x)g_x(v,w)
+\]
+for all $x,v,w$ in the chart. Thus changing lengths by the factor $\sqrt{\lambda(x)}$ at $x$ preserves all angles at $x$. Positivity forces $dF_x$ to be injective. Shrinking a neighborhood of $p$ gives an embedding by the constant-rank theorem. A global problem instead requires a single map on the entire manifold and introduces additional topology. All dimensions in this paper concern the neighborhood problem.
+
+Write $s_n=n(n+1)/2$ and let $c(n)$ be the least target dimension that works for every smooth $n$-metric germ. Theorems~\ref{iii:th:main} and~\ref{iv:th:main} give the two entries between the classical surface result and Yang and Wang's theorem.
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}r c X X@{}}\toprule
+$n$ & $c(n)$ & Existence at $c(n)$ & Obstruction below $c(n)$\\\midrule
+1 & 1 & Arc-length coordinate & Rank of the differential\\
+2 & 2 & Isothermal coordinates \cite{chern} & Rank of the differential\\
+3 & 5 & Hyperbolic system (Lean) & Order-$12$ metric jets (Lean)\\
+4 & 9 & Regular quartic and iteration (Lean) & Order-$32$ metric jets (Lean)\\
+$\ge5$ & $s_n-1$ & Yang and Wang, Thm.~1.2 \cite{yw} & Polynomial metric germs \cite{yw}\\\bottomrule
+\end{tabularx}
+\end{center}
+In one dimension, write $g=b(t)\,dt^2$ and integrate $\sqrt b$ to get an isometric coordinate. In dimension two an isothermal chart writes $g=e^{2u}(dx^2+dy^2)$, so the coordinate map itself works. In both cases injectivity of the differential gives the lower bound. Jacobowitz and Moore obtained the sharp conformal dimension in the analytic category \cite{jm}; a smooth input may have a Taylor series which fails to recover its values on every neighborhood. The estimates that keep the construction on one neighborhood are central to the smooth problem.
+
+A count explains the sharp threshold for $n\ge3$. Fix an origin and let $J_k=\binom{n+k}{n}$ count monomials of degree at most $k$. The $k$-jet of $a(DF)^{\mathsf T}DF$ depends polynomially on at most $NJ_{k+1}+J_k$ numbers. A metric $k$-jet has $s_nJ_k$ entries. For $N=s_n-2$, the ratio $J_{k+1}/J_k=1+n/(k+1)$ shows a strict deficit as soon as $k+1>nN$. The image of this polynomial map has measure zero by Sard's theorem \cite{sard}. Jets with positive definite constant term form an open set, so an omitted jet is the jet of a polynomial metric positive near the origin. This argument rules out one fewer coordinate. Existence at the threshold needs an independent construction.
+
+The two constructions below share a question one can ask before attempting any estimates. Which linear equation is left when the algebraic unknowns have been eliminated? For $n=3$ its answer is a cubic with three separated real roots. For $n=4$ we use a quartic characteristic surface whose projective points are regular. The energy estimate used for the cubic and the real-principal-type construction used for the quartic are presented separately. The same piece of notation, the conformal factor, plays two quite different geometric roles.
+
+\section{Five coordinates for a three-metric}
+
+\begin{theorem}\label{iii:th:main}
+Let $g$ be a $C^\infty$ positive definite Riemannian metric on an open
+set $\Omega\subset\R^3$, and let $p\in\Omega$. There are an open set
+$p\in U\subset\Omega$, a smooth embedding $F:U\to\R^5$ and a positive
+smooth function $\lambda$ on $U$ such that
+\[
+  \langle \dif F_x v,\dif F_x w\rangle_{\R^5}
+             =\lambda(x)g_x(v,w)
+       \qquad (x\in U,\ v,w\in\R^3).
+\]
+\end{theorem}
+
+The coordinate statement applies in a chart of any smooth Riemannian
+three-manifold. Both $U$ and $F$ can depend on the point and the metric.
+The same $U$ works at every derivative order. No curvature condition is
+imposed. Section~\ref{iii:sec:sharp} shows that five is the smallest possible
+universal target dimension.
+
+Bryant, Griffiths and Yang's analysis of the three-dimensional isometric problem \cite{bgy} motivates separating algebraic variables from a first-order system. We use the frequency-smoothing strategy of Nash \cite{nash} after solving the conformal linearization.
+
+Two features of the argument are useful to keep in view.
+In three source dimensions the symmetric metric equation has six
+components. Three unknowns vary the horizontal coordinates, two vary the vertical coordinates, and the conformal factor supplies the sixth unknown. The two normal Hessians below are chosen so that
+the diagonal equations recover the two normal variations and the
+factor once three tangential quantities have been found. The remaining
+three equations govern those quantities and have three distinct real
+characteristic speeds at every nonzero spatial frequency.
+
+The second issue is the loss of derivatives when this construction is
+applied repeatedly at a changing background. We smooth the correction
+only after solving the linearized equation. Its size in a low norm is
+proportional to the current error. A bound at every higher order uses
+the \emph{previous} cutoff, since all changes of background so far have
+that frequency bound. The new cutoff grows faster; the resulting
+margin controls the discarded tail without changing the neighborhood.
+
+\section{A seed with a hyperbolic linearization}\label{iii:sec:seed}
+
+Translate the base point to the origin and make a linear change of
+coordinates so that $g(0)=I$. Two positive parameters will be chosen:
+$r$ for the coordinate dilation and $s$ for the perturbation. Write
+$z=(u,v,w)$ with values in $\R^3\times\R^2\times\R$ and set
+\[
+   F_s(x)=(x+s u(x),\sqrt{s}\,v(x)),\qquad a=1+s w.
+\]
+Use subscripts for partial derivatives and let $G=(\dif F_s)^T\dif F_s$.
+Then $G=I+sC$, where
+\[
+  C_{ij}=(u_i)_j+(u_j)_i+v_i\cdot v_j+s\,u_i\cdot u_j .
+\]
+The exact reduced equation is
+\begin{equation}\label{iii:eq:reduced}
+  \mathcal P_s(z)=h_{s,r},\qquad
+  \mathcal P_s(z)=w I+(1+s w) C,\qquad
+  h_{s,r}(x)=\frac{g(rx)-I}{s}.
+\end{equation}
+Indeed $aG=I+s\mathcal P_s(z)$. Its left-hand side extends polynomially
+to $s=0$. This permits a seed with prescribed second derivatives in
+the normal components.
+
+The two normal Hessians Astra found have integer entries between $-2$ and $2$. The scalar correction takes one more matrix, $P$. The three are
+\[
+ B^1=\begin{pmatrix}2&1&1\\1&0&-2\\1&-2&0\end{pmatrix},\quad
+ B^2=\begin{pmatrix}0&1&-2\\1&2&1\\-2&1&0\end{pmatrix},\quad
+ P=\begin{pmatrix}-1&4&-3\\4&-1&-3\\-3&-3&-4\end{pmatrix}.
+\]
+Define $v_*^\alpha=x^TB^\alpha x/2$, $w_*=x^TPx$ and
+\begin{equation}\label{iii:eq:seed}
+ u_*=\frac16\left(|x|^2 P x-2w_*x
+                 -2\sum_{\alpha=1}^2 v_*^\alpha B^\alpha x\right).
+\end{equation}
+For example, differentiating the last summand produces both
+$(B^\alpha x)_i(B^\alpha x)_j$ and $v_*^\alpha B^\alpha_{ij}$.
+Substituting the three displayed matrices and collecting the quadratic
+monomials gives
+\[
+    D u_*+(D u_*)^T+(D v_*)^T D v_*=-w_* I .
+\]
+Thus $\mathcal P_0(z_*)=0$ identically. More explicitly,
+$\mathcal P_s(z_*)=s((D u_*)^T D u_*-w_*^2 I)
++s^2w_*(D u_*)^T D u_*$. Every fixed $C^j$ norm on a compact set
+is consequently $O_j(s)$.
+
+\subsection{Elimination and reconstruction}
+
+At a background $z$ let $A_i=e_i+s u_i$. For a prescribed symmetric
+defect $e$, the linear equation for $(U,V,b)$ is
+\begin{equation}\label{iii:eq:variation}
+  e_{ij}=bG_{ij}
+       +a(A_i\cdot U_j+A_j\cdot U_i+v_i\cdot V_j+v_j\cdot V_i).
+\end{equation}
+Introduce $X_i=A_i\cdot U+v_i\cdot V$, $\beta=-b/(2a)$ and
+$H=e/(2a)$. The product rule turns \eqref{iii:eq:variation} into
+\begin{equation}\label{iii:eq:algebra}
+ s u_{ij}\cdot U+v_{ij}\cdot V+G_{ij}\beta
+      =\tfrac12(\partial_i X_j+\partial_j X_i)-H_{ij}.
+\end{equation}
+Let $M$ be the six-by-six coefficient matrix for the three equations
+defining $X$ and the three diagonal equations in \eqref{iii:eq:algebra}, in
+this order. Let $N$ contain the remaining rows $(23,13,12)$ and put
+$Q=NM^{-1}$. Write $J_{ij}=\partial_iX_j$, let $dJ$ be the diagonal
+vector and $oJ$ the three sums $J_{ij}+J_{ji}$ in the indicated order.
+The off-diagonal vector of $H$ is denoted by $H_o$. Elimination gives
+\begin{align}
+ oJ-2Q(0,dJ)&=2H_o+2Q(X,-dH),\label{iii:eq:pde}\\
+ (U,V,\beta)&=M^{-1}(X,dJ-dH),\qquad b=-2a\beta .\label{iii:eq:recon}
+\end{align}
+The first three identities in \eqref{iii:eq:recon} as read through $M$
+give the tangency identities throughout the domain. Differentiating
+them recovers \eqref{iii:eq:variation} from \eqref{iii:eq:algebra}. In particular
+the zeroth-order term $Q(X,0)$ is retained as the background moves.
+
+At $(0,z_*)$, $M$ is block upper triangular with diagonal blocks $I_3$
+and $\left(\begin{smallmatrix}2&0&1\\0&2&1\\0&0&1\end{smallmatrix}\right)$.
+The first three columns of $Q$ vanish. Its last block has diagonal $-1$
+and off-diagonal entries $1/2$. These statements hold at every $x$.
+The reference symbol of the left-hand side of \eqref{iii:eq:pde} is therefore
+\[
+ K(\xi)=\begin{pmatrix}
+ 2\xi_1&\xi_3-\xi_2&\xi_2-\xi_3\\
+ \xi_3-\xi_1&2\xi_2&\xi_1-\xi_3\\
+ \xi_2-\xi_1&\xi_1-\xi_2&2\xi_3
+ \end{pmatrix}.
+\]
+Put $\tau=(1,1,1)$ and $\eta=(p,q,-p-q)$. The evolution coordinates are
+$t=x_1+x_2+x_3$, $y_1=x_1-x_3$, $y_2=x_2-x_3$, followed by a
+translation into a fixed cylinder. We have $K(\tau)=2I$ and
+\begin{equation}\label{iii:eq:det}
+ \det K(\ell\tau+\eta)
+       =8\ell^3-7|\eta|^2\ell-10\eta_1\eta_2\eta_3 .
+\end{equation}
+Set
+\[
+ R=|\eta|^2=2(p^2+pq+q^2),\qquad
+ P_3=\eta_1\eta_2\eta_3=-pq(p+q),\qquad A=K(\eta).
+\]
+The diagonal entries of \(A\) sum to zero. For \(i\ne j\), if \(k\)
+is the remaining index, \(A_{ij}=\eta_k-\eta_j\). Hence
+\[
+ \tr(A^2)=4R+2\sum_{k=1}^3(\eta_k-\eta_i)(\eta_k-\eta_j)=7R,
+ \qquad \{i,j,k\}=\{1,2,3\}.
+\]
+Indeed the sum equals \(R-\sum_{i<j}\eta_i\eta_j=3R/2\).
+A simultaneous permutation of the coordinates of \(\eta\) permutes the
+rows and columns of \(A\) by conjugation. Its determinant is therefore
+a symmetric homogeneous cubic. On the plane \(\sum_i\eta_i=0\)
+every such polynomial is a multiple of \(P_3\). At \(\eta=(1,1,-2)\)
+the last row is \((0,0,-4)\) and the upper left minor is \(-5\), so
+\(\det A=-10P_3\). The trace-zero identity
+\(\det(tI+A)=t^3-\tr(A^2)t/2+\det A\), with \(t=2\ell\), now gives
+\eqref{iii:eq:det}.
+
+For the evolution sign convention used below, the matrix at this
+frequency is \(L_*=-A/2\). Its monic characteristic polynomial is
+\(\det(\ell I-L_*)=\ell^3-(7R/8)\ell-10P_3/8\).
+In particular the discriminant, for arbitrary \(p,q\), is
+\begin{align*}
+ \Delta_*(p,q)
+ &=\frac{343}{16}(p^2+pq+q^2)^3
+       -\frac{675}{16}p^2q^2(p+q)^2 \\
+ &=\frac{243}{128}R^3
+       +\frac{25}{16}(p-q)^2(2p+q)^2(p+2q)^2 .
+\end{align*}
+For the last equality, the three numbers \(\eta_i\) are the roots of
+\(t^3-(R/2)t-P_3\). Its discriminant gives
+\(\prod_{i<j}(\eta_i-\eta_j)^2=R^3/2-27P_3^2\).
+Thus on the ellipse \(R=1\) the lower bound \(243/128\) holds even
+when two of the coordinates \(\eta_i\) coincide. Positivity gives
+three distinct real roots for every nonzero transverse covector.
+
+To see that the same time direction works on a whole neighborhood,
+let \(\mathcal J_*\) be the compact image of the seed jets on the
+closed coordinate ball used for the coefficients.
+On \(\mathcal J_*\) the two determinants \(\det M\) and
+\(\det K_z(\tau)\) are respectively \(4\) and \(8\).
+First shrink to an open neighborhood where the former exceeds \(2\);
+there \(M^{-1}\), and hence \(K_z\), vary smoothly. Shrink again so
+that the latter exceeds \(4\). Including \(w\) in the jet gives
+\(a=1+sw>1/2\) after shrinking, since \(a=1\) on the seed.
+This also controls the denominator in \(H=e/(2a)\).
+The monic polynomial at the moving jet is
+\[
+ \chi_{z,\eta}(\ell)=
+ \frac{\det K_z(\ell\tau+\eta)}{\det K_z(\tau)}
+ =\det\!\left(\ell I+K_z(\tau)^{-1}K_z(\eta)\right).
+\]
+It is monic also off the seed. Its discriminant is continuous in
+the jet and \((p,q)\). On the compact set
+\(\mathcal J_*\times\{R=1\}\) it is at least \(243/128\).
+Compactness of the ellipse gives an open jet neighborhood of
+\(\mathcal J_*\) on which \(\operatorname{disc}\chi_{z,\eta}>243/256\)
+for all \(R=1\) simultaneously. After taking a smaller neighborhood
+with compact closure, the ordered roots are continuous there, and
+their pairwise distances have a positive minimum on its product with
+the ellipse. Linearity of \(K_z\) multiplies the normalized roots and
+their gaps by \(\sqrt R\) at every nonzero frequency.
+
+\section{The uniform energy on a periodic cylinder}\label{iii:sec:energy}
+
+After multiplication by $K_z(\tau)^{-1}$ write \eqref{iii:eq:pde} as
+\begin{equation}\label{iii:eq:evolution}
+  \partial_t X=\sum_{\nu=1}^2 D^\nu\partial_{y_\nu}X+E X+f.
+\end{equation}
+The principal and zeroth-order coefficients are smooth functions of $s$ and the two-jet of $u,v$
+where the pivot and time matrices are invertible. The source additionally
+involves $a^{-1}$ and is linear in the six independent entries of $e$.
+The constant principal matrices $D_*^\nu$ at the seed follow from
+$-K(\tau)^{-1}K(\eta)$.
+
+\subsection{A positive polynomial symmetrizer}
+
+For a real matrix $L=D^1p+D^2q$ at $p^2+q^2+(p+q)^2=1$, set
+$B=L-\tr(L)I/3$. Write its characteristic equation as
+$B^3=\alpha B+\beta I$. For triples $\xi=(x,y,z)$, $\xi'=(x',y',z')$
+define $\mathcal B(\xi,\xi')=\xi^T H\xi'$, where
+\[
+ H=\begin{pmatrix}
+   \alpha^2&3\beta&-\alpha\\
+   3\beta&2\alpha&0\\
+   -\alpha&0&3
+ \end{pmatrix}.
+\]
+The companion operation $(x,y,z)\mapsto(y,z,\alpha y+\beta x)$ is
+self-adjoint for this form. Furthermore
+\[
+ 6\alpha\mathcal B(\xi,\xi)-(4\alpha^3-27\beta^2)x^2
+     =2\alpha(3z-\alpha x)^2+3(2\alpha y+3\beta x)^2 .
+\]
+Apply $\mathcal B$ to the triples
+$\big(v_i,(Bv)_i,(B^2v)_i\big)$ and sum over $i$.
+The resulting Gram matrix $S(L)$ satisfies $S(L)L=L^TS(L)$.
+At the seed $\alpha=7/8$ and
+$\beta=10\eta_1\eta_2\eta_3/8$, giving $S(L)\geq(81/224)I$.
+In a common compact neighborhood the verified bound is
+$S(L)\geq(81/800)I$. Its entries are polynomial functions of $L$,
+so their derivatives and direction differences can be bounded on
+one compact set of jets.
+
+\subsection{From the symbol to the energy estimate}
+
+Let $\T=\R/\Z$ have normalized Haar measure. For the Cauchy problem
+use $[0,1]\times\T^2$, with zero initial data. Compose the physical
+coefficient and source fields with a smooth bounded chart. This chart
+clips each centered coordinate, then applies the inverse linear
+coordinate change. Its physical image has sup norm at most $1/3$.
+On the image of $|x|_\infty<1/100$ it recovers $x$ exactly. Algebraic
+coefficients are evaluated on this chart after formation in the
+original coordinates. This preserves the identity in
+\eqref{iii:eq:recon} on the inner ball and imposes no lateral data there.
+The residual used as source has already been smoothly extended from
+the Newton cube described in Section~\ref{iii:sec:iter}.
+
+For $k\in\Z^2\setminus\{0\}$ put
+$d(k)=k/(k_1^2+k_2^2+(k_1+k_2)^2)^{1/2}$, and choose
+$d(0)=(1/\sqrt2,0)$. Quantize
+$S(t,y,k)=S(\sum_\nu D^\nu(t,y)d(k)_\nu)$ by the kernel
+$Q_{mk}=\widehat S(t,m-k,k)$. Use its Hermitian part
+$\mathsf H=(Q+Q^*)/2$ for the energy. The frozen energy is a positive
+Fourier multiplier. Integrating by parts four times in a maximal
+spatial coordinate gives a uniform bound by
+$C(1+|m-k|_\infty)^{-4}$ for the perturbation kernel.
+If the perturbation is sufficiently small in spatial $C^4$, uniformly
+in time and direction, its Schur norm is at most $81/1600$.
+The $H^{10}$ bound in Section~\ref{iii:sec:iter} supplies this $C^4$ smallness. Hence, for every finite trigonometric vector $v$,
+\begin{equation}\label{iii:eq:coercive}
+  c\norm v_2^2\leq \langle v,\mathsf H v\rangle
+        \leq M\norm v_2^2,\qquad c=81/1600 .
+\end{equation}
+The matrix of $\partial_t\mathsf H$ is bounded in the same way.
+Four spatial derivatives of the differences of the symbols in two
+directions satisfy a Lipschitz estimate in those directions. Indeed,
+the normalized direction is Lipschitz on the sup-norm unit circle,
+and the spatial derivatives of the polynomial Gram matrix are smooth
+on a compact set extending across the disk. All these constants can
+be fixed before taking a Galerkin window or choosing a Newton stage.
+
+\paragraph{The principal energy production.}
+Write $|h|=\max(|h_1|,|h_2|)$ for lattice size, put
+$r(h)=(h_1^2+h_2^2+(h_1+h_2)^2)^{1/2}$, and retain the above choice
+of $d(0)$; thus $r(h)d(h)=h$ even at zero. At fixed time write
+\[
+ D_d(y)=\sum_\nu d_\nu D^\nu(y),\qquad
+ S_d(y)=S(D_d(y)),\qquad J_d(y)=S_d(y)D_d(y).
+\]
+Both $S_d$ and $J_d$ are Hermitian for real $d$ on $r(d)=1$, by the
+symmetrizing identity. All Fourier transforms below are in $y$.
+Use $w_b(h)=(1+|h|)^{-b}$. There is one constant $C_0$ such that,
+for $F=S,J$, all $h$ and all $d,d'$ on this ellipse,
+\begin{align}
+ \|\widehat F_d(h)\|+\sum_{\nu=1}^2\|\widehat D^\nu(h)\|
+    &\le C_0 w_4(h),\nonumber\\
+ \|\widehat F_d(h)-\widehat F_{d'}(h)\|
+    &\le C_0 r(d-d')w_4(h).                                    \label{iii:eq:angular-envelope}
+\end{align}
+Indeed, for $h\ne0$ choose $j$ with $|h_j|=|h|$ and integrate four
+times in $y_j$. Periodicity cancels the boundary terms and gives the
+factor $(2\pi|h|)^{-4}$. At $h=0$ use the uniform bound on the integrand.
+For the difference, apply these two bounds to $F_d-F_{d'}$; the
+pointwise difference of each requisite derivative is bounded by
+$r(d-d')$ times the uniform angular derivative on the closed ellipse
+and its interior. The polynomial expressions for $S$ and $J$ give
+these angular bounds from spatial derivatives of the $D^\nu$ through
+order four. The same integration gives $C_1w_4(h)$ for
+$\widehat{\partial_t S_d}(h)$, with $C_1$ using four spatial derivatives
+of the time derivative as well. Neither constant uses the window size.
+
+Two elementary estimates will be used below. For $m,k\in\Z^2$ one has
+\begin{equation}\label{iii:eq:angular-cancellation}
+ |r(m)-r(k)|\le r(m-k),\qquad
+ r(k)\,r(d(m)-d(k))\le2r(m-k).
+\end{equation}
+The first is the reverse triangle inequality. For $m,k\ne0$ write
+$r(k)(d(m)-d(k))=(r(k)-r(m))d(m)+(m-k)$; if $m=0$ the left-hand
+side of the second inequality is at most $2r(k)$, and if $k=0$ it
+vanishes. Also $|h|\le r(h)\le\sqrt6\,|h|$. Any kernel dominated by
+$a(m-k)$ with nonnegative $a\in\ell^1(\Z^2)$ has $\ell^2$ operator norm
+at most $\sum_h a(h)$, by the triangle inequality for the sum of
+shifted input sequences. In particular $w_3,w_4$ and their convolutions
+give bounded kernels. The shell $|h|=j\ge1$ contains $8j$ lattice
+points, so both summability claims include the entire lattice.
+
+Set $L_1=\sum_\nu D^\nu\partial_\nu$, and let $P$ be the operator with
+kernel $P_{mk}=2\pi i\,r(k)\widehat J_{d(k)}(m-k)$. We first show that
+$\mathsf H L_1-P$ is bounded on $\ell^2$. In the matrix product $Q L_1$,
+write the intermediate frequency as $n$. Subtracting $P$ amounts to
+changing the direction in the left-hand factor from $d(n)$ to $d(k)$:
+\[
+ (Q L_1-P)_{mk}=2\pi i\sum_{n,\nu} k_\nu
+ \bigl(\widehat S_{d(n)}(m-n)-\widehat S_{d(k)}(m-n)\bigr)
+ \widehat D^\nu(n-k).
+\]
+The frozen-direction convolution is exactly the Fourier coefficient of
+the pointwise product $S_{d(k)}\sum_\nu k_\nu D^\nu$.
+By \eqref{iii:eq:angular-envelope} and \eqref{iii:eq:angular-cancellation} the
+last displayed kernel is bounded by $C(w_4*w_3)(m-k)$: the factor
+$|k|\,r(d(n)-d(k))$ is at most $2\sqrt6\,|n-k|$.
+
+Replacing $Q$ by its Hermitian part introduces an additional term.
+Since $S_d(y)^*=S_d(y)$, the entries of $Q^*-Q$ are
+$\widehat S_{d(m)}(m-n)-\widehat S_{d(n)}(m-n)$ in row $m$, column $n$.
+In its product with $L_1$ the derivative costs $|k|\le |n|+|n-k|$.
+The first part times $r(d(m)-d(n))$ is bounded by $2\sqrt6|m-n|$,
+and the second by $2|n-k|$. Hence
+$(Q^*-Q)L_1$ is dominated by $C(w_3*w_4+w_4*w_3)(m-k)$, proving
+the asserted bound for $\mathsf H L_1-P$. Finally, writing $h=m-k$,
+\[
+ (P+P^*)_{mk}
+   =2\pi i\bigl(r(k)\widehat J_{d(k)}(h)
+                         -r(m)\widehat J_{d(m)}(h)\bigr).
+\]
+Add and subtract $r(k)\widehat J_{d(m)}(h)$ inside the parentheses.
+The angular and radial estimates in \eqref{iii:eq:angular-cancellation}
+bound each term by $C|h|w_4(h)$. This proves that
+$\mathsf H L_1+L_1^*\mathsf H$ has bounded quadratic form on
+trigonometric polynomials, although $L_1$ has order one.
+
+\paragraph{Passing through both filters.}
+For $N\ge1$ let $\Sigma$ be multiplication in Fourier space by
+$\sigma_k=\max(0,\min(1,2-|k|/N))$. The Galerkin generator is
+$\Sigma(L_1+E)\Sigma$ with source $\Sigma f$.
+Take any window containing the support of $\Sigma$ and extend its input
+by zero. Then all the following intermediate indices range over $\Z^2$.
+Since the profile is $1/N$-Lipschitz and takes values in $[0,1]$,
+\begin{equation}\label{iii:eq:filter-difference}
+  |\sigma_m-\sigma_n|\,|n|\le3|m-n|.
+\end{equation}
+For a nonzero difference at least one of $|m|,|n|$ is at most $2N$,
+so $|n|\le2N+|m-n|$. For the first summand use the Lipschitz bound
+and for the second use $|\sigma_m-\sigma_n|\le1$.
+In particular the kernel of $[\mathsf H,\Sigma]L_1$ is bounded by
+\begin{align*}
+ C\sum_n w_4(m-n)|\sigma_m-\sigma_n|\,|k|w_4(n-k)
+ &\le C\bigl(3w_3*w_4+w_4*w_3\bigr)(m-k),
+\end{align*}
+using $|k|\le |n|+|n-k|$ again. This proves absolute convergence in
+the intermediate index and yields the uniform $\ell^2$ bound even if
+a coefficient shifts a mode outside the window. As quadratic forms,
+\[
+ \mathsf H\Sigma L_1\Sigma+(\mathsf H\Sigma L_1\Sigma)^*
+  =\Sigma(\mathsf H L_1+L_1^*\mathsf H)\Sigma
+     +[\mathsf H,\Sigma]L_1\Sigma
+     +\bigl([\mathsf H,\Sigma]L_1\Sigma\bigr)^* .
+\]
+The preceding estimates bound each term independently of $N$.
+The zeroth-order term is bounded by $2M\|E\|_\infty$, and the kernel
+of $\partial_t\mathsf H$ is bounded by $C_1 w_4(m-k)$.
+Differentiating the finite-dimensional energy, then applying
+$\|\Sigma\|\le1$ and \eqref{iii:eq:coercive} to the forcing, gives
+\begin{equation}\label{iii:eq:energy}
+ \frac{\dif}{\dif t}\langle v,\mathsf H v\rangle
+      \le C\|v\|_2^2+2M\|v\|_2\|f\|_2 .
+\end{equation}
+Here $C$ depends only on $C_0,C_1,M$, a common bound for $\|E\|_\infty$,
+and the fixed lattice sums.
+
+\subsection{Differentiated solutions and their scale dependence}
+
+Write $X_N$ for the smooth solution of the finite system with zero initial data.
+To see why high derivatives of the coefficients do not enter the
+Gronwall exponent, first differentiate spatially. For a multi-index
+$\gamma$, the extra principal terms inside the outer filter are
+\[
+  \sum_{\nu}\sum_{0<\delta\leq\gamma}
+   \binom{\gamma}{\delta}(\partial^\delta D^\nu)
+                     \partial_\nu\partial^{\gamma-\delta}(\Sigma X_N) .
+\]
+One derivative on a coefficient multiplies a derivative of $X_N$ of
+order $|\gamma|$ and uses only the uniformly bounded first derivative of the coefficient. With two or more
+derivatives on the coefficient, the order on $X_N$ drops. At high orders
+one must account for the extra derivative in $\partial_\nu$ without
+accumulating a loss at each order. This is where the low derivative of
+the solution enters the spatial commutator estimate.
+
+On each slice let $\Lambda^m$ be the spatial Fourier weight of order
+$m$. The principal part of the commutator has a factor
+$\big(\langle k+h\rangle_1^m-\langle k\rangle_1^m\big)k_\nu$,
+where now $\langle k\rangle_1=1+|k_1|+|k_2|$. The elementary
+power difference is bounded by
+$C_m(|h|\langle k\rangle_1^m+|h|^m |k|)$.
+The first term uses the uniformly summable first moment of the
+coefficient Fourier series. In the second, put the high coefficient
+in weighted $\ell^2$ and the once-differentiated solution in
+$\ell^1$, using its spatial $H^3$ bound in two dimensions. The same
+argument for $E$ costs no solution derivative. Parseval bounds the
+order-$m$ coefficient $\ell^2$ norm by the two pure spatial
+derivatives of order $m$ and order zero. For clarity, write
+$|b|_m=\sup_{0\leq t\leq1}\|b(t,\cdot)\|_{H^m(\T^2)}$ and sum these
+norms over component indices, writing $\mathbf D=(D^1,D^2)$. At low order use the uniform
+$C^4$ coefficient bound to estimate the ordinary differentiated
+equations through order three, obtaining $|X_N|_3\leq C|f|_3$.
+For $m\geq3$ the commutator estimate and Gronwall in
+\eqref{iii:eq:energy} now give
+\begin{equation}\label{iii:eq:slice}
+  |X_N|_m\leq C_m\bigl[|f|_m+
+       (1+|\mathbf D|_m+|E|_m)|f|_3\bigr].
+\end{equation}
+The coefficient of the top solution norm in the differential inequality
+depends only on the low coefficient bounds, the energy constants and
+$m$, uniformly in $N$. 
+\subsection{One limit for every derivative order}\label{iii:sec:limit}
+
+We give the compactness step because the reconstruction uses derivatives of
+the limit, and the nonlinear iteration will use both bounds for precisely
+this solution. Fix one smooth background and a smooth source on the closed
+cylinder. Let $X_N$ be the solution in the $N$th window, extended by zero
+in the other Fourier modes. For any fixed nonnegative integer $j$, the
+preceding energy estimate at orders up to $j+2$ gives
+\[
+  \sup_{N,t}\|X_N(t)\|_{H^{j+2}}\leq C_j.
+\]
+The constants in this paragraph may depend on this background and source.
+The quantitative dependence needed for the iteration will come directly
+from \eqref{iii:eq:slice}. Put $\mathcal L(t)=L_1(t)+E(t)$. Multiplication by
+a fixed smooth coefficient is bounded on each integer-order Sobolev
+space by the product rule. Hence
+$\sup_t\|\mathcal L(t)\|_{H^{j+1}\to H^j}<\infty$.
+The cutoff multipliers are contractions when $0\leq\sigma_N\leq1$.
+Applying these two facts to the finite evolution gives
+$\sup_{N,t}\|\partial_t X_N(t)\|_{H^j}<\infty$.
+
+For a fixed Fourier index $k$, the functions
+$t\mapsto\widehat X_N(t,k)$ are therefore uniformly bounded and
+equi-Lipschitz. Arzel\`a--Ascoli and a diagonal extraction over the
+countable lattice yield a single subsequence for which every coefficient
+converges uniformly in $t$. Let $\Pi_R$ retain frequencies with
+$1+|k_1|+|k_2|\leq R$. For every $j$ we have
+\[
+  \sup_{N,t}\|(1-\Pi_R)X_N(t)\|_{H^j}
+      \leq R^{-1}\sup_{N,t}\|X_N(t)\|_{H^{j+1}} .
+\]
+Choose $R$ to make the right side small, then use uniform convergence
+in the finitely many remaining coordinates. This proves that the
+subsequence is Cauchy in $C([0,1];H^j)$ for every $j$. Its limits have
+the same Fourier coefficients and thus define a single field $X$.
+
+To pass the two cutoffs through the evolution, fix $j$. The operators
+$\sigma_N$ converge strongly to the identity in $H^j$ by finite Fourier
+approximation. This convergence is uniform on each compact subset of
+$H^j$: choose a finite $\varepsilon$-net and use
+$\|1-\sigma_N\|\leq 2$ on the differences. Apply this observation to
+the continuous trajectories $X([0,1])$ in $H^{j+1}$ and
+$(\mathcal L X+f)([0,1])$ in $H^j$. Along the same subsequence we obtain
+\begin{align*}
+  \|\sigma_N X_N-X\|_{C_tH^{j+1}} &\longrightarrow 0,\\
+  \|\sigma_N(\mathcal L\,\sigma_N X_N+f)-(\mathcal L X+f)\|_{C_tH^j}
+      &\longrightarrow 0.
+\end{align*}
+Here $C_tH^j$ denotes the supremum in time of the $H^j$ norm.
+Integrating the finite equation from $0$ to $t$ now yields
+$X(t)=\int_0^t(\mathcal L(s)X(s)+f(s))\,\dif s$ in every $H^j$.
+The integrand is continuous in $H^j$. Consequently $X(0)=0$ and
+$\partial_t X=\mathcal L X+f$ in these spaces. Differentiating this
+identity successively, using smoothness of the coefficients and the
+available spatial bounds at all orders, supplies every mixed derivative.
+Sobolev embedding gives a smooth classical solution in the interior.
+Taking its real part solves the real system. The bounds used for
+\eqref{iii:eq:slice} pass to this same limit at each order.
+
+\section{A smoothed iteration on one cube}\label{iii:sec:iter}
+
+All physical neighborhoods in this section use the coordinate sup norm.
+Use a fixed cube. Let $D=[-1/128,1/128]^3$, $D^\circ$ for its interior, and
+$D^+=\{x:|x|_\infty<1/100\}$. Fix a linear extension
+$\mathcal E$ from smooth germs on a neighborhood of $D$ to
+$\T^3$ that agrees on $D$. One construction rescales each side to
+$[0,1]$, extends the two endpoint pieces by Seeley's reflected
+half-line construction \cite{seeley}, and applies the interval
+operator successively in the three variables. Cutoffs supported inside
+a period then give smooth torus fields. The one-dimensional
+moment identities match each derivative at the endpoints. Absolute
+summability of the reflected coefficients with every fixed power of
+the dilation gives a bounded extension at that order. Applied to
+each coordinate successively this bounds a pure derivative by the
+corresponding physical derivatives, with fixed lower-order terms from
+the cutoffs. Parseval, using the three pure derivatives to bound the
+isotropic weight, gives for every integer $j\geq0$
+\begin{equation}\label{iii:eq:extend}
+ \norm{\mathcal E b}_{H^j(\T^3)}
+   \leq C_j\max_{\ell\leq j}\sup_{x\in D}\norm{D^\ell b(x)} .
+\end{equation}
+Only values on $D$ enter the extension. A function smooth on $D^+$
+admits a smooth representative agreeing near $D$ by multiplication
+with a bump. Thus \eqref{iii:eq:extend} applies to a metric initially
+given only near the source point.
+
+We use two different periodic domains. The Cauchy evolution uses two
+periodic spatial variables and a time interval. The residual norm and
+the smoothing of corrections use all three original physical
+coordinates periodically. For $k\in\Z^3$ put
+$\wt=1+\sum_i|k_i|$, and define
+\[
+ \|b\|_j^2=\sum_{k\in\Z^3}\wt^{2j}|\widehat b(k)|^2,\qquad
+ \widehat{S_T b}(k)=\mathbf1_{\wt\leq T}\,\widehat b(k).
+\]
+These are the $H^j(\T^3)$ norms below. For fixed $s,r$, start with
+$z_0=z_*$ and define
+\begin{align}
+  e_n&=h_{s,r}-\mathcal P_s(z_n),&
+  \epsilon_n&=\sum_{i,j=1}^3\|\mathcal E(e_n)_{ij}\|_6 ,
+       \label{iii:eq:measured}\\
+  z_{n+1}&=z_n+(S_{\theta_n}V_n)|_{\rm phys},&
+  \theta_{n+1}&=\theta_n^{3/2},\qquad \theta_0=T_0\geq4 .
+       \label{iii:eq:orbit}
+\end{align}
+Here $V_n$ denotes the six-component extended, unsmoothed correction.
+Physical restriction includes taking the real part. To obtain $V_n$,
+use the full real periodic lift of $\mathcal E e_n$ as input in
+\eqref{iii:eq:evolution}, restrict its solution through the chart,
+reconstruct by \eqref{iii:eq:recon}, then apply the fixed cube extension.
+On $D^\circ$ the extended input is $e_n$, and the full correction
+satisfies $D\mathcal P_s(z_n)V_n=e_n$ there. Extension agreement on
+a neighborhood of every point of $D^\circ$ justifies its differentiated
+form. Estimates through the boundary of $D$ follow by continuity.
+
+Set $\theta_{-1}=T_0^{2/3}$. At any stage write
+$T=\theta_n$ and $P=\theta_{n-1}$, so that $T^2=P^3$, including
+at stage zero. The cumulative control used by the proof is
+\begin{equation}\label{iii:eq:guard}
+ \Gamma_n=K_0\sum_{\ell<n}\sum_{q=1}^{6}
+                    \|S_{\theta_\ell} V_{\ell,q}\|_{10} .
+\end{equation}
+Here $K_0\geq1$ also bounds the embedding from $H^{10}$ into $C^7$.
+If $\Gamma_n<\rho$ and $0<s<\rho$, with $\rho$ sufficiently small,
+the background remains inside the pivot and energy neighborhoods
+on the full physical region sampled in the cylinder. Indeed the sum
+$z_n-z_*$ on the torus is supported at weights at most $P$.
+Fourier Cauchy--Schwarz uses
+$\sum_{k\in\Z^3}\wt^{-6}<\infty$. Up to seven derivatives of the
+correction are then uniformly small. Every additional derivative costs
+at most $P$ by the support condition. In particular, for a physical
+coefficient formed smoothly from $(s,J^2z_n)$, its $j$-th derivatives
+are bounded by $C_j P^j$. In each product in the chain rule the
+total number of differentiations is $j$, and derivatives of the
+outer function are uniformly bounded on the compact jet range.
+The same argument works after the fixed cylinder chart. Four spatial
+derivatives of the Gram perturbation are small uniformly in direction,
+and four spatial derivatives of its time derivative remain bounded.
+This last estimate uses at most seven derivatives of the original
+background. Thus the constants in Section~\ref{iii:sec:energy} are common
+to all steps satisfying \eqref{iii:eq:guard}.
+
+\begin{proposition}\label{iii:prop:two}
+Fix a normalized metric and a family of scales as in
+Section~\ref{iii:sec:start}. There are a common admissible radius $\rho>0$,
+a low constant $A$, and for each integer $j\geq0$ a constant $B_j$
+such that at every guarded stage, for every component $q$,
+\begin{equation}\label{iii:eq:two}
+    \|V_{n,q}\|_0\leq A\epsilon_n,\qquad
+    \|V_{n,q}\|_j\leq B_j P^{j+9}.
+\end{equation}
+The constants precede the choice of the member of the scale family,
+the initial cutoff and the step number.
+\end{proposition}
+
+\begin{proof}
+Fix the family of metric scales from Section~\ref{iii:sec:start}. Take as
+indices all triples consisting of a family member, a cutoff sequence
+as in \eqref{iii:eq:orbit}, and a stage at which $s<\rho$ and
+$\Gamma_n<\rho$. The zero stage is included. Write $P=\theta_{n-1}$
+with the convention already specified. The low constant uses only the
+fixed charts, extension, guarded geometry and common energy constants.
+The high constants may also depend on the uniform bounds for the metric
+family at the indicated finite orders. All are independent of the
+index just defined.
+
+First fix the object to be estimated. Given the background and its
+datum, take the Galerkin limit from Section~\ref{iii:sec:energy} together
+with its Fourier coefficient trajectories. Section~\ref{iii:sec:limit} shows that its differentiated estimates at all integer orders hold on this one field $X$. Choose one such field for each
+background and datum. For the remainder of the proof $X$ denotes this
+choice, including in the low estimate. Let $\bar X$ be its real part
+pulled back by the centered affine observation coordinates. In physical
+coordinates formula \eqref{iii:eq:recon} reads
+\begin{equation}\label{iii:eq:selected-pointwise}
+ r=L
+ \begin{pmatrix}
+  \bar X\\
+  (\partial_{x_i}\bar X_i-H_{ii})_{i=1}^{3}
+ \end{pmatrix},
+ \qquad
+ L=\operatorname{diag}(1,1,1,1,1,-2a)\,M^{-1},
+ \qquad V_{n,q}=\mathcal E r_q .
+\end{equation}
+Here $H$ uses the full real periodic lift of $\mathcal E e_n$ divided
+by $2a$. Both $M^{-1}$ and $a$ are evaluated at the actual background.
+The six functions $r_q$ are smooth on $D^+$, and on $D^\circ$
+\eqref{iii:eq:variation} gives $D\mathcal P_s(z_n)r=e_n$. In particular
+the extension estimate \eqref{iii:eq:extend} at different orders acts
+on exactly the same six functions.
+
+\emph{Low estimate.}
+For a three-torus field $b$ and a multi-index $\gamma$, termwise
+differentiation and Cauchy--Schwarz give
+\begin{equation}\label{iii:eq:raw-cs}
+ \|\partial^\gamma\operatorname{Re} b\|_\infty
+ \leq (2\pi)^{|\gamma|}
+   \left(\sum_{k\in\Z^3}\langle k\rangle_1^{-6}\right)^{1/2}
+               \|b\|_{|\gamma|+3}.
+\end{equation}
+Thus the derivatives through order three of the full residual lift
+are $O(\epsilon_n)$, including in the region sampled outside $D$.
+The forcing is a finite sum of these residual entries multiplied by
+smooth functions of the guarded jets. Those multipliers have bounded
+$C^3$ norm. Hence $|f|_3\leq C\epsilon_n$ in the slice notation of
+\eqref{iii:eq:slice}. The low energy gives $|X|_3\leq C'\epsilon_n$.
+In dimension two,
+$\sum_k |k|^2(1+|k|)^{-6}<\infty$, so this slice bound controls
+$X$ and $\partial_yX$ uniformly. Equation \eqref{iii:eq:evolution}
+controls $\partial_tX$ at the same size. The affine coordinate change,
+the bounded matrix $L$ and the zeroth-order bound for $H$ in
+\eqref{iii:eq:selected-pointwise} now give $\sup_D|r_q|\leq C''\epsilon_n$.
+Applying \eqref{iii:eq:extend} with $j=0$ proves the first half of
+\eqref{iii:eq:two}, also when $\epsilon_n=0$.
+
+\emph{High estimate.}
+The physical residual is $h_{s,r}-\mathcal P_s(z_n)$. On $D$ the
+first term has uniform bounds at each fixed order across the metric
+family. The second is a smooth function of the guarded jet, whose
+$j$-th derivative is bounded by $C_jP^j$. Formula \eqref{iii:eq:extend}
+and $P\geq1$ imply
+\begin{equation}\label{iii:eq:coarse}
+       \|\mathcal E(e_n)_{ij}\|_{j+3}\leq A_jP^{j+3}.
+\end{equation}
+Put $h=P^3$. By \eqref{iii:eq:raw-cs}, the same full residual lift as in
+the low estimate has derivatives of order $d$ bounded by $C_dP^dh$.
+The product rule, the jet bounds and the fixed chart give
+\[
+  |\mathbf D|_d+|E|_d\leq C_dP^d,\qquad |f|_d\leq C_dP^dh .
+\]
+The same $C_dP^d$ bound holds for ordinary mixed coefficient derivatives
+of total order $d$, and $C_dP^dh$ for mixed derivatives of $f$.
+In particular $|f|_3\leq C P^3h$. Substitute both estimates into
+\eqref{iii:eq:slice}. For $m\geq3$ this gives $|X|_m\leq C_mP^{m+3}h$.
+The spatial $H^{d+2}$ norm controls $\partial_y^dX$ in sup norm,
+since the squared inverse weight of order two is summable on $\Z^2$.
+For $d=0$ use $|X|_3\leq CP^3h$. Altogether
+\begin{equation}\label{iii:eq:chosen-mixed}
+ \|\partial_t^b\partial_y^\gamma X\|_\infty
+            \leq C_d P^{d+5}h,\qquad d=b+|\gamma|.
+\end{equation}
+For $b=0$ this is the preceding spatial estimate. Induct on $b$ for
+all spatial orders simultaneously. Differentiate the right-hand side
+of \eqref{iii:eq:evolution} a total of $d-1$ times. In a principal
+product, $l$ derivatives on a coefficient cost $P^l$ and the other
+factor is a derivative of $X$ of total order $d-l$ with at most $b-1$
+time derivatives. The inductive bound costs $P^{d-l+5}h$.
+The zeroth-order term uses one fewer derivative of $X$, and the
+forcing costs at most $C_dP^{d-1}h$.
+
+Finally, in a derivative of order $j$ of
+\eqref{iii:eq:selected-pointwise}, $l$ derivatives on $L$ cost $P^l$.
+The largest term from the other factor is a derivative of $X$ of
+order $j-l+1$, costing $P^{j-l+6}h$ by \eqref{iii:eq:chosen-mixed}.
+The affine observation change contributes only fixed constants.
+The $H_{ii}$ terms cost at most $C_jP^jh$ after multiplication
+by $L$. Therefore $\sup_D|D^jr_q|\leq C_jP^{j+6}h=C_jP^{j+9}$.
+For every fixed $k$, take the maximum of the finitely many constants
+for $0\leq j\leq k$ and the six components, and use $P\geq1$ in
+\eqref{iii:eq:extend}. This gives $\|V_{n,q}\|_k\leq B_kP^{k+9}$.
+\end{proof}
+
+\section{Closing the iteration}\label{iii:sec:start}
+
+\subsection{Smoothing error and quadratic remainder}
+
+For a fixed $d$ and arbitrary $m$, the discarded tail of each
+component of $V_n$ has $C^d$ norm at most $C_{d,m}T^{-m}$.
+Indeed its $H^{d+3}$ norm is bounded by
+\[
+ T^{-L}\|V_{n,q}\|_{d+3+L}
+       \leq B_{d+3+L} T^{-L}P^{d+12+L}
+       =B_{d+3+L} T^{-L/3+2(d+12)/3}.
+\]
+Choose $L\geq3m+2(d+12)$. Fourier embedding now gives the claim.
+It is crucial here that $P$ is the \emph{preceding} cutoff and the
+coefficient of $j$ in $j+9$ is one.
+
+To measure the next residual we need six derivatives of the metric
+polynomial, hence at most seven derivatives of $u,v$. Denote by $d_n$
+the retained correction. Counting at most $O(T^3)$ frequencies and
+at most seven derivatives gives the convenient coarse bound
+\[
+  \|d_n\|_{C^7}\leq C T^{10}A\epsilon_n,\qquad
+  \|d_n\|_{C^7}\leq C' T^{10+9}.
+\]
+The second bound uses \eqref{iii:eq:two} at order zero and $P\leq T$.
+All derivatives of the current background through order seven have a
+fixed bound by \eqref{iii:eq:guard}. Expand
+$\mathcal P_s(z_n+d_n)$ as a polynomial in the increment and its
+first derivatives. The linear term cancels $e_n$ up to the discarded
+tail. Every remaining monomial has two or three increment factors.
+After at most six derivatives use the first displayed bound for two
+factors and the second for any additional factor. A deliberately
+coarse majorant in the formal proof is
+$C(T^{10}\epsilon_n)^2(1+T^{19})^2$.
+Using \eqref{iii:eq:extend}, summing the nine entries, and collecting
+the tail yields the two uniform inequalities
+\begin{align}
+ \epsilon_{n+1}&\leq C T^{58}\epsilon_n^2+K_mT^{-m}
+                                 &&(m=0,1,\dots),\label{iii:eq:rec}\\
+ \Gamma_{n+1}-\Gamma_n&\leq 6K_0 A T^{10}\epsilon_n .
+                                  \label{iii:eq:move}
+\end{align}
+In \eqref{iii:eq:move} use $\|S_TV\|_{10}\leq T^{10}\|V\|_0$.
+The constant $C$ in \eqref{iii:eq:rec} is independent of $m$. The two
+estimates apply whenever the current stage satisfies $\Gamma_n<\rho$.
+
+\subsection{Choosing the metric scales after the constants}
+
+Let $K=\{x:|x|_\infty\leq1\}$. For each integer $\ell\geq0$ choose
+$s_\ell,r_\ell>0$, both less than $1/(\ell+1)$ and their prescribed
+upper bounds, so that $r_\ell K\subset\Omega$ and both
+$\mathcal P_{s_\ell}(z_*)$ and $h_{s_\ell,r_\ell}$ have derivatives of
+every order $j\leq\ell$ bounded entrywise on $K$ by $1/(\ell+1)$.
+First use the polynomial seed identity to choose $s_\ell$. Keeping
+this value fixed, $g(r\,\cdot)-I$ tends uniformly to zero on $K$
+as $r\downarrow0$ since $g(0)=I$. Its derivatives of positive order
+$j$ contain a factor $r^j$ and use bounded derivatives of $g$ near
+zero. This gives $r_\ell$. At each \emph{fixed} order $j$ these
+targets have a uniform bound throughout the entire family:
+$\ell\geq j$ is covered by construction, and the finitely many earlier
+members are smooth near $K$. All constants in \eqref{iii:eq:coarse}
+and \eqref{iii:eq:rec} may therefore be chosen before fixing $T_0$.
+
+Here are explicit exponents for the startup. Let $q=29$, $J=q+10=39$
+and $y_n=\theta_n^{4J}\epsilon_n$. Using
+$\theta_{n+1}^{4J}=\theta_n^{6J}$ and $q\leq J$, \eqref{iii:eq:rec} gives
+\begin{equation}\label{iii:eq:newrec}
+ y_{n+1}\leq C\theta_n^4 y_n^2+K_{m+6J}\theta_n^{-m}.
+\end{equation}
+Choose $T_0\geq4$ large enough that $C+K_{28+6J}\leq T_0^4$ and
+$6K_0A/T_0^{11}\leq\rho/2$. Now choose $\ell$ so large that the
+smallness constraints on $s_\ell$ hold and
+\[
+       T_0^{4J+16}\epsilon_0=T_0^{172}\epsilon_0\leq1 .
+\]
+This follows from \eqref{iii:eq:extend} and the two initial derivative
+bounds above. The startup tail constant is $K_{262}$ and has already
+been fixed for the family. From this point onward use only this pair
+$(s_\ell,r_\ell)$.
+
+We prove simultaneously that the guard remains strict and
+$y_n\theta_n^{16}\leq1$. Put $H_0=6K_0A$. A convenient
+inductive bound is
+\[
+   \Gamma_n\leq H_0\sum_{j<n}\theta_j^{-11}<\rho .
+\]
+In fact $\theta_{j+1}=\theta_j\sqrt{\theta_j}\geq2\theta_j$
+because $T_0\geq4$. The sum, even extended to infinity, is at most
+$T_0^{-11}/(1-2^{-11})<2T_0^{-11}$. The budget for $H_0$
+therefore gives a strict margin. At $n=0$ the guard vanishes and
+the initial error bound gives $y_0\theta_0^{16}\leq1$.
+Assume the two bounds at $n$. Writing $T=\theta_n$, take $m=28$
+in \eqref{iii:eq:newrec} to obtain
+\[
+    y_{n+1}\leq(C+K_{262})T^{-28}
+              \leq T^{-24}=\theta_{n+1}^{-16}.
+\]
+Since $\epsilon_n=T^{-4J}y_n$, \eqref{iii:eq:move} makes the next
+guard increment at most $H_0 T^{10-4J-16}\leq H_0T^{-11}$.
+This closes both inductions. In particular all tail orders of
+\eqref{iii:eq:newrec} are now available at every stage.
+
+To make the improvement of the exponent uniform in $n$, suppose
+$\theta_n^a y_n\leq L_a$ for every $n$, with $a\geq16$ an integer.
+Set $m=2a-4$ in \eqref{iii:eq:newrec}. It gives
+\[
+ \theta_{n+1}^{a+1}y_{n+1}
+ \leq (CL_a^2+K_{2a-4+6J})\,
+       \theta_n^{\,3(a+1)/2-(2a-4)} .
+\]
+The exponent is $(11-a)/2<0$. Thus
+$L_{a+1}=\max\{\theta_0^{a+1}y_0,\;CL_a^2+K_{2a-4+6J}\}$
+covers the initial term and every successor. Starting with $L_{16}=1$
+gives a bound at every integer order. Each bound concerns the same
+orbit with its original $T_0,s,r$.
+
+For every fixed derivative order $d$, take
+$j=d+3$ and $a\geq\max(16,j+1)$. Then $\epsilon_n\leq y_n$ and
+\[
+ \sum_n\|S_{\theta_n}V_{n,q}\|_j
+ \leq A\sum_n\theta_n^j\epsilon_n
+ \leq A L_a\sum_n\theta_n^{-1}<\infty .
+\]
+Equation \eqref{iii:eq:raw-cs} gives uniform convergence of the
+correction series and all its derivatives of order at most $d$.
+At different $d$ the zeroth-order sum is the same function, so its
+real physical restriction added to the seed is one smooth $z$.
+On $D^\circ$, the extension agrees with $e_n$ and
+$\sup_{D^\circ}|(e_n)_{ij}|\leq C\epsilon_n\to0$. Since
+$z_n\to z$ in $C^1$ there and $\mathcal P_s$ is polynomial in the
+state and its first derivatives, \eqref{iii:eq:reduced} holds on this
+fixed open cube.
+
+\subsection{Returning to the metric}
+
+The guard bounds $\|w\|_\infty$ and $\|D u\|_\infty$ on the cube
+by fixed constants, including the seed. The startup choice of
+$s_\ell$ can also ensure $a=1+s_\ell w\geq1/2$ and
+$s_\ell\|D u\|_\infty\leq1/2$. On the convex interior,
+$x\mapsto x+s_\ell u(x)$ therefore has a Lipschitz inverse on its
+image, by the mean value inequality. Writing $G_0(x)=x+s_\ell u(x)$ and letting $\pi$ project onto the first three coordinates, the continuous inverse of $F_{s_\ell}$ on its image is $G_0^{-1}\circ\pi$.
+Equation \eqref{iii:eq:reduced} gives
+$F_{s_\ell}^*\langle\, ,\,\rangle=a^{-1}g(r_\ell\,\cdot)$.
+Positive definiteness gives injectivity of the derivative.
+Define $\widetilde F(y)=r_\ell F_{s_\ell}(y/r_\ell)$ on
+$r_\ell D^\circ$. Its pullback is $a(y/r_\ell)^{-1}g(y)$.
+Undo the initial affine change of coordinates. This proves
+Theorem~\ref{iii:th:main}.
+
+\section{Sharpness of the target dimension}\label{iii:sec:sharp}
+
+\begin{proposition}
+There is a real analytic positive definite three-metric germ for which
+no smooth conformal immersion into $\R^4$ exists at its center.
+\end{proposition}
+\begin{proof}
+We specialize the finite-jet lower bound of Yang and Wang
+\cite[Section~1.1]{yw} to source dimension three. This argument uses
+only the dimensions of the two jet spaces and applies independently of
+the source-dimension range of their existence theorem. At the origin
+consider the map of finite jets
+\[
+ (j^{13}F,j^{12}a)\longmapsto j^{12}\!\big(a(\dif F)^T\dif F\big),
+       \qquad F:\R^3\to\R^4,\quad a:\R^3\to\R .
+\]
+It is polynomial in ordinary jet coordinates. The source has dimension
+$4\binom{16}{3}+\binom{15}{3}=2695$ and the target space of symmetric
+metric jets has dimension $6\binom{15}{3}=2730$. Every point of the
+source is critical, so the image has Lebesgue measure zero by Sard's
+theorem \cite{sard}. Metrics with positive definite constant term form a nonempty
+open subset of the target. Choose a jet in that open set outside the
+image, realize it by its Taylor polynomial and shrink to a neighborhood
+where it remains positive definite. A conformal immersion would give
+the excluded jet with $a$ the reciprocal of its positive factor.
+\end{proof}
+
+\section{A metric direction in the four-dimensional system}
+Let $\delta_N$ denote the Euclidean metric on $\R^N$. For a smooth
+map $F$ from a coordinate domain set $\gam(F)=F^*\delta_N$. Its
+entries are $\gam(F)_{ij}=\ip{\pa_iF}{\pa_jF}$. We seek a single
+positive function which rescales all ten entries of a four-dimensional
+metric. It matters that the same function works for every pair of
+tangent vectors and at every point of the neighborhood.
+
+\begin{theorem}\label{iv:th:main}
+Let $(M,g)$ be a smooth Riemannian four-manifold and $p\in M$. There
+are an open neighborhood $U$ of $p$, a smooth embedding
+$F:U\to\R^9$ and a smooth positive function $\lambda$ on $U$ such that
+\[
+               \ip{\dd F_x(v)}{\dd F_x(w)}
+                    =\lambda(x)g_x(v,w)
+          \quad (x\in U,\ v,w\in T_xM).
+\]
+Nine is the smallest Euclidean dimension with this property for every
+smooth four-dimensional Riemannian metric germ.
+\end{theorem}
+
+Our construction chooses the subtracted form explicitly and uses the
+resulting negative space form as the source of an analytic Cauchy
+problem. Its conformal flatness supplies a reference for the Euclidean
+metric on a whole ball. After this point the variable-coefficient
+analysis follows the real-principal-type method of Nakamura and Maeda,
+in the fixed-domain formulation used by Long. We give the conformal
+linearization and its reconstruction because they determine which
+system the analytic estimates must invert. \cite{nm,long}
+
+\subsection*{Notation and curvature convention}
+Indices $i,j,k,l$ run from $1$ to $4$. A subscript on a map denotes
+ordinary coordinate differentiation. If $B_{ij}$ are the normal
+components of its second derivatives in normal coordinates at a point,
+we write the Gauss equation as
+\begin{equation}\label{iv:eq:Gauss}
+ R_{ijkl}=\ip{B_{ik}}{B_{jl}}-\ip{B_{il}}{B_{jk}}.
+\end{equation}
+A metric $H$ of constant sectional curvature $K$ has
+$R_{ijkl}=K(H_{ik}H_{jl}-H_{il}H_{jk})$. The Frobenius pairing of
+two symmetric matrices is $Q:S=\sum_{i,j}Q_{ij}S_{ij}$. Thus an
+off-diagonal entry contributes twice. We retain this convention in
+the symbol calculations and specify the coordinates used for the
+Gram calculations separately.
+
+\section{What the conformal factor does to the symbol}\label{iv:sec:symbol}
+Write $a=\lambda^{-1}$ and consider the map
+\[
+               \Phi(F,a)=a\gam(F).
+\]
+Fix a point where $F$ is an immersion and write
+$B^1,\ldots,B^5\in\Sy^2(\R^4)^*$ for its second fundamental forms
+in an orthonormal normal frame. In the ten-dimensional space of
+symmetric forms, consider
+\begin{equation}\label{iv:eq:W}
+             W=\operatorname{span}\{B^1,\ldots,B^5,\gam(F)\}.
+\end{equation}
+The first five entries come from normal variations. Varying $a$
+contributes the last entry with a freely prescribed scalar
+coefficient. If these six entries are independent, four equations
+remain for a tangential covector.
+
+\begin{definition}
+Choose a basis $Q_1,\ldots,Q_4$ of the annihilator of $W$, represented
+using the Frobenius pairing in the chosen coordinates. Set
+\[
+ M(\xi)_{\mu j}=(Q_\mu\xi)_j,\qquad p_W(\xi)=\det M(\xi).
+\]
+We call the data regular if $\dim W=6$ and
+$\dd_\xi p_W(\xi)\ne0$ at every real $\xi\ne0$ satisfying
+$p_W(\xi)=0$.
+\end{definition}
+
+To see the origin of this matrix, let $V$ vary $F$, put $X_i=F_i\cdot V$
+and let $\operatorname{sym}\pa X$ have entries
+$(\pa_iX_j+\pa_jX_i)/2$. Then
+\begin{equation}\label{iv:eq:sym}
+   \tfrac12 D\gam_F(V)_{ij}
+       =(\operatorname{sym}\pa X)_{ij}-F_{ij}\cdot V .
+\end{equation}
+After pairing with $Q_\mu$, the normal components of the last term
+and the scalar variation disappear. The tangential components of
+$F_{ij}$ contribute terms of order zero in $X$. Replacing
+$\pa_i$ by $\xi_i$ in the derivative term gives precisely the row
+$(Q_\mu\xi)^{\mathsf T}$. Section~\ref{iv:sec:inverse} will recover the
+discarded unknowns and the inhomogeneous right-hand side.
+
+Regularity has a coordinate-free meaning here. The principal map
+sends a covector $X$ to the class of
+$(\xi\otimes X+X\otimes\xi)/2$ modulo $W$. Changing coordinates
+induces invertible maps on the quotient and on the covectors.
+Changing the annihilator basis acts by an invertible row operation.
+Consequently the determinant undergoes an invertible substitution in
+$\xi$ and multiplication by a nonzero scalar. These operations
+preserve regularity. A nonlinear coordinate change adds a tangential
+term to $F_{ij}$, which leaves its normal class unchanged.
+
+\begin{proposition}\label{iv:pr:criterion}
+Suppose a ten-by-ten positive semidefinite Gram matrix $S$ of rank
+six is completely symmetric in its four tensor indices. Suppose its
+image contains the vector of entries of a positive definite form $H$.
+If $h$ denotes this vector, choose any $b$ solving $Sb=h$ and set
+\[
+               \beta=(h^{\mathsf T}b)^{-1},\qquad
+               D=S-\beta hh^{\mathsf T}.
+\]
+Then $D$ is positive semidefinite of rank five. Its five Gram factors
+give normal data satisfying \eqref{iv:eq:Gauss} for the metric $H$ and
+sectional curvature $-\beta$. Together with $h$, these factors span
+$\im S$.
+\end{proposition}
+\begin{proof}
+Choose the nonnegative square root $S^{1/2}$ and put $v=S^{1/2}b$.
+Then $h=S^{1/2}v$ and $h^{\mathsf T}b=|v|^2>0$, independent of
+the solution $b$. Hence
+\[
+ D=S^{1/2}\bigl(I-vv^{\mathsf T}/|v|^2\bigr)S^{1/2}.
+\]
+On the image of $S^{1/2}$ the middle factor removes exactly one
+dimension. A Gram decomposition of $D$ gives vectors
+$B_{ij}\in\R^5$ with $D_{ij,kl}=B_{ij}\cdot B_{kl}$. Complete
+symmetry gives $S_{ik,jl}=S_{il,jk}$. Subtract the two corresponding
+entries of $D$ to obtain $-\beta(H_{ik}H_{jl}-H_{il}H_{jk})$.
+Finally, a sum of positive squares has image equal to the span of
+its square factors. Apply this to $S=D+\beta hh^{\mathsf T}$.
+\end{proof}
+
+This proposition identifies the required subtraction. An arbitrary
+positive definite matrix in the space of metric coefficients need not
+belong to $\im S$. Even when it does, the parameter of the
+subtraction must be chosen at the rank drop. We now supply data
+which also satisfy the two independence conditions needed for an
+analytic realization.
+
+\section{A five-normal Gauss datum}\label{iv:sec:gram}
+Use the following order for the entries of a symmetric matrix:
+\begin{equation}\label{iv:eq:order}
+                 (11,12,13,14,22,23,24,33,34,44).
+\end{equation}
+In these coordinates $S_{ij,kl}$ denotes a tensor entry. Pairing a
+matrix $Q$ against a row of entries uses the ten-vector with doubled
+off-diagonal entries of $Q$. This accounts for the distinction
+between the ordinary matrix multiplication below and the Frobenius
+pairing in Section~\ref{iv:sec:symbol}.
+
+Use the eight row vectors $v_j$ and coefficients in Long's
+Proposition~4.2. For reproducibility they are
+\[
+ \begin{pmatrix}
+ 1&1&1&1\\1&1&1&0\\1&1&-3&1\\-1&-1&2&0\\
+ 1&-1&1&1\\-2&-1&-2&1\\1&-2&0&1\\-1&0&0&1
+ \end{pmatrix},
+ \qquad c=(-3,8,1,-2,2,-2,-1,3).
+\]
+Put $S=\sum_{j=1}^7 |c_j|v_j^{\otimes4}-(9/19)v_8^{\otimes4}$.
+For $y_j=v_j^{\mathsf T}Qv_j$ we have $\sum c_jy_j=0$. Expanding
+the squares in $\sum_{j=1}^7|c_j|(y_j+3\operatorname{sgn}(c_j)y_8/19)^2$
+recovers $S(Q,Q)$. The evaluations span the hyperplane $c^\perp$,
+and the seven squares vanish simultaneously on one line in that
+hyperplane. This gives positivity and rank six. The construction of
+$S$ and its characteristic certificate belong to Long. \cite[Prop.~4.2]{long}
+
+The direction we took out of the normal Gram tensor had to represent a positive definite metric. When I suggested trying Long's construction I had no candidate for that metric. Astra's choice was
+\begin{equation}\label{iv:eq:H}
+ H=\begin{pmatrix}
+ 3&2&0&1\\2&4&0&0\\0&0&6&0\\1&0&0&1
+ \end{pmatrix}.
+\end{equation}
+Its leading principal minors are $3,8,48,24$. Let
+$J=(11,12,13,22,23,33)$, the six entries on the first three
+coordinate axes. On this index set a solution of $Sb=h$ has entries
+\begin{equation}\label{iv:eq:b}
+ (b_j)_{j\in J}=(0,1/6,-1/36,1/6,-1/12,-1/18);
+ \qquad b_j=0\ \ (j\notin J).
+\end{equation}
+Multiplication checks all ten rows. In particular
+$h^{\mathsf T}b=2/3$, so Proposition~\ref{iv:pr:criterion} gives
+$\beta=3/2$. One can obtain \eqref{iv:eq:b} by solving first on the
+slice, where $\det S_{J,J}=35831808/19$, and then checking the four
+remaining entries.
+
+The five factors are displayed in Table~\ref{iv:tab:gram}. Write
+$Z_\alpha$ for the symmetric matrix whose entries are the row
+$z_\alpha$, and put
+\begin{equation}\label{iv:eq:B}
+ B_{ij}=(\sqrt{w_1}(Z_1)_{ij},\ldots,
+                         \sqrt{w_5}(Z_5)_{ij}) .
+\end{equation}
+\begin{table}[H]
+\centering\small
+\caption{Rational factors of $D=S-\tfrac32hh^{\mathsf T}$.}
+\label{iv:tab:gram}
+\begin{tabular}{@{}r|rrrrrrrrrr@{}}
+\toprule
+$w_\alpha$&11&12&13&14&22&23&24&33&34&44\\\midrule
+$1/3$&$-4$&3&$-5$&2&$-4$&$-1$&6&1&1&$-1$\\
+$2/21$&7&0&11&4&7&7&0&5&$-1$&7\\
+$3/11$&4&5&11&$-4$&0&11&0&$-7$&1&$-1$\\
+$1/28$&21&14&16&$-5$&0&0&0&34&$-4$&7\\
+$3/836$&37&38&0&$-37$&0&0&0&114&$-76$&$-1$\\\bottomrule
+\end{tabular}
+\end{table}
+The identity $D=\sum_{\alpha=1}^5 w_\alpha z_\alpha z_\alpha^{\mathsf T}$
+can be checked entry by entry. It implies the full set of Gauss
+identities
+\begin{equation}\label{iv:eq:dataGauss}
+ B_{ik}\cdot B_{jl}-B_{il}\cdot B_{jk}
+            =-\tfrac32(H_{ik}H_{jl}-H_{il}H_{jk}).
+\end{equation}
+For example, on the first coordinate two-plane the right side is
+$-\tfrac32(3\cdot4-2^2)=-12$. This calculation indicates why a
+negatively curved reference arises even though $S$ itself came from
+a flat isometric problem.
+
+\begin{lemma}\label{iv:le:flags}
+The six augmented forms $Z_1,\ldots,Z_5,H$, restricted to the first
+three coordinates, are independent. The three normal vectors
+$B_{11},B_{12},B_{22}$ are independent.
+\end{lemma}
+\begin{proof}
+The determinant of the six rows restricted to $J$ in the order above
+is $-1064448$. Multiplication of the first five rows by their
+positive square roots preserves independence. In the order
+$(11,12,22)$ the leading principal minors of the Gram matrix of the
+three normal vectors are
+\[
+                  1331/38,\qquad 9150/19,\qquad 13212/19 .
+\]
+The last is positive, as required.
+\end{proof}
+
+\section{The characteristic quartic}\label{iv:sec:quartic}
+At the specified point the six forms in \eqref{iv:eq:W} are the five
+normal matrices in \eqref{iv:eq:B} and the metric $H$. Their annihilator
+therefore coincides with the annihilator of the six-dimensional
+image of $S$. Use the following upper-triangular entries for the four
+matrices $Q_\mu$, retaining the off-diagonal entries as actual
+matrix entries. These are Long's matrices. \cite[Prop.~4.2]{long}
+\[
+\setlength{\arraycolsep}{3.7pt}
+\begin{pmatrix}
+-2&0&1&-1&2&-1&1&0&0&0\\
+-2&-1&0&-1&0&1&0&2&1&0\\
+-2&1&0&0&0&0&-1&0&0&2\\
+-100&16&33&-12&44&-22&0&14&0&0
+\end{pmatrix}.
+\]
+For example, contraction of the first row with $H$ gives
+$-6+8-2=0$, including the two occurrences of the $14$ entry.
+The four rows annihilate all six forms; the diagonal entries and the
+independent fourth row give rank four.
+
+\begin{lemma}\label{iv:le:quartic}
+For $M(\xi)_{\mu j}=(Q_\mu\xi)_j$ the polynomial
+$p(\xi)=\det M(\xi)/2$ has integral coefficients,
+$p(e_4)=12$, and $\nabla p$ has no nonzero complex zero.
+\end{lemma}
+\begin{proof}
+Here is a short reproducible form of the certificate from
+Long's Proposition~4.2. Let $B_d$ be the homogeneous polynomials of
+degree $d$ in four variables, with the monomial basis ordered by
+increasing lexicographic order of the exponent quadruple. Form the map
+\begin{equation}\label{iv:eq:mac}
+ (B_6)^4\longrightarrow B_9,\qquad
+ (v_1,v_2,v_3,v_4)\longmapsto\sum_{i=1}^4v_i\,\pa_i p .
+\end{equation}
+There are $84$ columns per block and $220$ rows. Keep respectively
+the first $84,64,45,27$ columns of the four blocks. The resulting
+square matrix has determinant $44$ modulo $101$. Appendix~\ref{iv:ap:check}
+gives a procedure specifying every entry and the pivot convention.
+Thus \eqref{iv:eq:mac} is onto over $\C$. For every $j$ the pure power
+$\xi_j^9$ is a polynomial combination of the four partial derivatives.
+At a common zero each of the four coordinates must vanish. Direct
+evaluation of the four-by-four determinant gives the asserted value
+at $e_4$. \cite{long}
+\end{proof}
+
+In particular, if $\det M$ vanishes at a real nonzero covector, its
+gradient in the covector variables is nonzero there. We will use
+compactness of the unit sphere to keep this property under small
+changes of reference. This step concerns the principal symbol only.
+We next construct an actual immersion whose metric and second normal
+derivatives carry this symbol.
+
+One quantitative consequence will be useful. For any nonzero
+multiple $p_0$ of this quartic the continuous function
+\[
+            \xi\longmapsto |p_0(\xi)|^2+|\nabla p_0(\xi)|^2
+              \qquad (|\xi|=1)
+\]
+has a positive minimum. The coefficients of a determinant and of
+its first derivatives are polynomial in the entries of the four
+forms. Thus a single restriction on those entries preserves a
+positive lower bound for the displayed sum. On the characteristic
+set the first summand vanishes and we get a uniform gradient bound.
+This argument is over the real cosphere; the stronger complex
+certificate is a convenient finite way to verify its hypothesis.
+
+\section{An analytic conformal reference}\label{iv:sec:analytic}
+\begin{proposition}\label{iv:pr:analytic}
+There is a ball in $\R^4$, a real-analytic immersion $F_*$ from that
+ball to $\R^9$, and a positive real-analytic function $a_*$ such that
+\[
+                      a_*\gam(F_*)=\delta_4 .
+\]
+The six forms \eqref{iv:eq:W} of this immersion have regular characteristic
+quartic at the center.
+\end{proposition}
+
+\subsection{Normalizing the initial data}
+Take a real-analytic metric $g^-$ of constant sectional curvature
+$-3/2$. Choose an identification of the tangent space at its center
+with $(\R^4,H)$. Equations \eqref{iv:eq:dataGauss} are now precisely its
+Gauss equations for the proposed $B_{ij}$ at the center. In the source,
+orthonormalize the ordered basis one vector at a time for $H$. This
+preserves the flag consisting of the first two and the first three
+coordinate axes. Take geodesic normal coordinates for this orthonormal
+basis. In them $g^-(0)=I$ and $\dd g^-(0)=0$; transport the bilinear
+form $B$ by the same basis change. Restriction to either member of
+the flag is an invertible change of variables, so both assertions of
+Lemma~\ref{iv:le:flags} survive. In the target identify the tangent
+frame with $e_1,\dots,e_4$ and the normal space with
+$\operatorname{span}(e_5,\dots,e_9)$.
+
+There is also an explicit intrinsic choice before normalization. Put
+\[
+  \widetilde g_{ij}(x)=\bigl(1+\tfrac34 x^{\mathsf T}Hx\bigr)H_{ij}.
+\]
+At zero its first derivatives vanish and $\partial_k\partial_l\widetilde g_{ij}=\tfrac32H_{kl}H_{ij}$. The normal-coordinate curvature expression at zero is therefore $-\tfrac32(H_{ik}H_{jl}-H_{il}H_{jk})$. On a neighborhood its reciprocal scalar gives back the constant metric $H$. These two identities supply the intrinsic background properties used here. Realizing the prescribed second fundamental forms by an immersion is the separate Cauchy problem below. The slice argument below works for both choices. We describe the space-form coordinates as well as the quadratic representative used in the formal proof.
+
+Write $x=(y^1,y^2,y^3,t)$ and $a,b,c\le3$ for the slice indices in
+this section. We seek an analytic map $F$ and an analytic scalar $u$
+with
+\begin{equation}\label{iv:eq:reference}
+       \gam(F)=h,\qquad h=e^{2u} g^-,\qquad j^2_0u=0.
+\end{equation}
+Here $j^2_0u=0$ prescribes the value and derivatives through order
+two at the center. It makes the curvature of $h$ there agree with
+the curvature already used in \eqref{iv:eq:dataGauss}.
+
+\subsection{Prescribing the mixed derivatives}
+For any metric $g$ let
+$\Gamma_{ij,l}(g)=(\pa_i g_{jl}+\pa_jg_{il}-\pa_lg_{ij})/2$.
+Set at the origin
+\[
+        T_{abc}=\pa_c\Gamma_{ab,t}(g^-)-B_{ab}\cdot B_{tc}.
+\]
+This tensor is symmetric in all three indices. Symmetry in $a,b$
+follows from the definition. Subtraction after exchanging $a,c$
+gives $-R_{cabt}-B_{ab}\cdot B_{ct}+B_{cb}\cdot B_{at}=0$ by
+\eqref{iv:eq:Gauss}. Following the cubic normalization in Long's
+analytic construction, pull back by
+\[
+   (y,t)\longmapsto \bigl(y,t-\tfrac16\textstyle\sum T_{abc}y^ay^by^c\bigr).
+\]
+The change fixes the two-jet of the coordinates at the origin. The
+derivative $\pa_c\Gamma_{ab,t}$ decreases by $T_{abc}$, since the
+only new term there is the third derivative of the fourth component
+paired with $g^-_{tt}(0)=1$. Thus the new coordinates satisfy
+\begin{equation}\label{iv:eq:cubic}
+                 \pa_c\Gamma_{ab,t}(g^-)(0)=B_{ab}\cdot B_{tc}.
+\end{equation}
+This normalization fixes the component of the Cauchy data which would
+otherwise be invisible in their values at a single point. \cite[\S3]{long}
+
+The slice metric $g^-_{ab}(y,0)$ has tangential curvature equal to
+that of $g^-$ at the center, since its second fundamental form in the
+source vanishes there. Apply Long's analytic jet realization theorem \cite[Thm.~3.1]{long}
+with source dimension three and target the eight-dimensional
+hyperplane $e_4^\perp$. Its independence condition on the first two
+coordinate directions is exactly the second assertion of
+Lemma~\ref{iv:le:flags}. We obtain a slice isometry $f$ with
+$f(0)=0,\ f_a(0)=e_a,\ f_{ab}(0)=B_{ab}$.
+\cite[Thm.~3.1]{long}
+
+Take $u(y,0)=0$. On the slice solve for
+$(v,w)\in e_4^\perp\oplus\R$ from the nine equations
+\begin{align}
+ f_a\cdot v &=g^-_{ta},\label{iv:eq:slicedata}\\
+ f_{ab}\cdot v+g^-_{ab}w&=\Gamma_{ab,t}(g^-).
+ \label{iv:eq:slicetwo}
+\end{align}
+At zero the three tangent rows recover the first three components of
+$v$; the other six rows on its five normal components and $w$ form
+the invertible augmented flag matrix. They remain invertible nearby.
+At the origin $v=w=0$. Differentiating the equations there gives
+$e_a\cdot v_c=0$ and
+$B_{ab}\cdot v_c+\delta_{ab}w_c=B_{ab}\cdot B_{tc}$.
+Their unique solution is $v_c=B_{tc}, w_c=0$. We can now prescribe
+\begin{equation}\label{iv:eq:init}
+   F(y,0)=f(y),\quad F_t(y,0)=v+
+      \sqrt{g^-_{tt}-|v|^2}\,e_4,\qquad u_t(y,0)=w .
+\end{equation}
+The radicand equals one at zero. Its tangential derivatives vanish
+there, so the mixed derivatives $F_{ta}(0)$ are the prescribed
+$B_{ta}$. On the whole slice $\Gamma_{ab,t}(h)=
+\Gamma_{ab,t}(g^-)-g^-_{ab}w$, which explains the scalar column
+in \eqref{iv:eq:slicetwo}.
+
+\subsection{Evolution and propagation of the constraints}
+Use the following analytic evolution equations:
+\begin{align}
+ F_{tt}\cdot F_i&=\Gamma_{tt,i}(h),\label{iv:eq:evolone}\\
+ F_{tt}\cdot F_{ab}&=F_{ta}\cdot F_{tb}+
+            \pa_t\Gamma_{ab,t}(h)-\tfrac12\pa_{ab}h_{tt}.
+ \label{iv:eq:evoltwo}
+\end{align}
+The pure second derivative $u_{tt}$ enters \eqref{iv:eq:evoltwo}
+through $-\pa_{tt}h_{ab}/2$ with coefficient $-h_{ab}$. Moving it
+to the left gives ten rows for $(F_{tt},u_{tt})$:
+\[
+                         (F_i,0),\qquad (F_{ab},h_{ab}).
+\]
+At zero these consist of four independent tangent rows and six
+independent augmented normal rows. Matrix inversion therefore
+expresses the two pure time derivatives in terms of jets of order
+at most two with strictly fewer than two time derivatives. Write $U=(F,u)$, $V=U_t$, and introduce three independent ten-vectors $P_a$.
+The inverted right-hand side is analytic near the initial jet and has the form
+$\mathcal A(y,t,U,P,V,\partial_yP,\partial_yV)$. The given metric and its first
+two derivatives enter as known analytic coefficients. Solve the fifty scalar
+first-order equations
+\[
+ U_t=V,\qquad (P_a)_t=\partial_aV\ \ (1\le a\le3),\qquad V_t=\mathcal A
+\]
+with data $(U_0,\partial_yU_0,V_0)$ from \eqref{iv:eq:init}. Subtract these
+analytic initial functions to obtain zero initial data. All derivatives on
+the right are now spatial, exactly the hypotheses of the first-order
+Cauchy--Kovalevskaya theorem \cite[Thm.~31]{gantumur}; see also
+\cite{kowalevsky} and \cite[Thm.~33]{gantumur}. Complexifying the data and
+using uniqueness under conjugation gives a real analytic solution on a
+neighborhood of zero. Each $P_a-\partial_a U$ has zero initial value and
+zero time derivative, so this solution solves the original ten equations. At the center
+$(F_{tt},u_{tt})=(B_{tt},0)$ satisfies the system:
+the remaining identity in \eqref{iv:eq:evoltwo} is
+$R_{tatb}=B_{tt}\cdot B_{ab}-B_{ta}\cdot B_{tb}$. Uniqueness of
+the algebraic system supplies these last prescribed derivatives.
+
+For completeness, set $E_{ij}=F_i\cdot F_j-h_{ij}$ and
+$A_{ab}=F_{ab}\cdot F_t-\Gamma_{ab,t}(h)$. Equations
+\eqref{iv:eq:slicedata}--\eqref{iv:eq:init} give zero initial values for
+both. Differentiation and \eqref{iv:eq:evolone}--\eqref{iv:eq:evoltwo} give
+\begin{align*}
+ \pa_t E_{tt}&=0,&
+ \pa_t E_{ta}&=\tfrac12\pa_a E_{tt},\\
+ \pa_t A_{ab}&=\tfrac12\pa_{ab}E_{tt},&
+ \pa_t E_{ab}&=\pa_a E_{bt}+\pa_b E_{at}-2A_{ab}.
+\end{align*}
+For instance, in $\pa_t A_{ab}$ the term $F_{abt}\cdot F_t$ is
+$\pa_{ab}|F_t|^2/2-F_{at}\cdot F_{bt}$, so the two products of
+mixed derivatives cancel. Integrate the four identities in the
+displayed order to obtain $E=0$ throughout the neighborhood.
+
+Finally, use hyperbolic ball coordinates for $g^-$. With
+$\kappa=3/2$ this space form is locally
+$[2/(\sqrt\kappa(1-|x|^2))]^2\delta_4$ in suitable coordinates.
+If its scalar coefficient is $\sigma^2$, set
+$F_*=F$ in this chart and $a_*=e^{-2u}\sigma^{-2}$. Then
+$a_*\gam(F_*)=\delta_4$ throughout the chart. At the center the
+rank and characteristic gradient are preserved by the coordinate
+change, as observed in Section~\ref{iv:sec:symbol}. This proves
+Proposition~\ref{iv:pr:analytic}. For the quadratic representative the positive multiplier of $H$ is already explicit. A linear change takes $H$ to the identity, and the reciprocal multiplier, together with $e^{-2u}$, gives the same conclusion directly.
+
+\section{Local openness in the smooth category}\label{iv:sec:inverse}
+\begin{proposition}\label{iv:pr:open}
+For the analytic reference constructed above there are fixed radii $0<2c\le t\le\rho\le R$. Prescribe a sequence of bounds $A_k\ge0$. There exists $\varepsilon>0$ with the following property. Let $g$ be a smooth symmetric tensor on $B_\rho$ with $\|g\|_{C^k(B_\rho)}\le A_k$ for every $k$. If $\|g-I\|_{C^9(B_{2c})}\le\varepsilon$, there are a smooth map $F:B_c\to\R^9$ and a positive smooth $a$ on $B_c$ such that $a\,\gam(F)=g$.
+\end{proposition}
+Here $B_r$ is the coordinate ball of radius $r$ about zero. We use the maximum of the suprema of the componentwise derivative norms through order $k$ for the $C^k$ norm. The order of the choices will matter when we dilate an arbitrary input. First fix the reference and the balls, then the bounds of the family, and finally its smallness threshold.
+
+\subsection{Solving the algebraic equations at a moving background}
+Set $z=(F,a)$ and let $K$ be the prescribed metric variation. Write
+$b$ for the scalar variation and $\beta=-b/(2a)$. Equation
+$D\Phi_z(V,b)=K$ is equivalent to the existence of four functions
+$X_i$ satisfying
+\begin{equation}\label{iv:eq:fourteen}
+ \begin{aligned}
+  F_i\cdot V&=X_i,\\
+  F_{ij}\cdot V+\gam(F)_{ij}\beta
+             &=(\operatorname{sym}\pa X)_{ij}-K_{ij}/(2a)
+                    &&(i\le j).
+ \end{aligned}
+\end{equation}
+Its coefficient matrix $\mathcal L_F$ has fourteen rows and ten
+columns. The first four rows eliminate tangential components and
+the last ten, in the normal quotient and scalar line, have rank six.
+Thus $\mathcal L_F$ has full column rank. On a fixed jet chart choose
+four smooth rows spanning its left kernel. Write each as $(d_\mu,c_\mu)$,
+and use $Q_\mu$ for the symmetric contravariant matrix with diagonal
+entries $c_{\mu,ii}$ and off-diagonal entries $c_{\mu,ij}/2$. Then
+the four compatibility equations are
+\begin{equation}\label{iv:eq:P}
+   (P_F X)_\mu=d_\mu\cdot X+Q_\mu:\operatorname{sym}\pa X
+                         =Q_\mu:K/(2a).
+\end{equation}
+The $Q_\mu$ annihilate the normal forms and the metric direction.
+Their principal matrix is $M_F(\xi)$ of Section~\ref{iv:sec:symbol}.
+When \eqref{iv:eq:P} holds, the fourteen-entry right-hand side of
+\eqref{iv:eq:fourteen} lies in $\im\mathcal L_F$. Multiplying by
+$(\mathcal L_F^{\mathsf T}\mathcal L_F)^{-1}\mathcal L_F^{\mathsf T}$
+recovers $(V,\beta)$. This operation uses at most one derivative of
+$X$ and two of the background $F$.
+
+The moving kernel frame can also be obtained without an eigenvector
+choice. Select ten independent rows $L_0$ at the reference point and
+let $L_1$ be the other four rows, after this fixed reordering.
+On the open set where $\det L_0\ne0$, the four rows of
+$(-L_1L_0^{-1},I_4)$ span the left kernel. The rank assumption on
+the closed outer ball is then one strict inequality after the outer ball
+has been chosen small enough. All coefficients used to eliminate
+the normal variables are smooth functions of the same finite jet.
+
+\subsection{A right inverse on one fixed ball}
+The characteristic condition is used at the linear stage. We give the estimate in the form in which we use it. Write $G$ for the current map and $a$ for its current weight. There is a finite jet neighborhood of $F_*$ on $B_R$ and an integer $L$ with the following property. Keep $G$ in that neighborhood and keep $a$ above a fixed positive constant on $B_\rho$. For every smooth symmetric $H$ on $B_\rho$ there is a single smooth pair $(V,b)$ on $B_t$ solving
+\[
+                       D\Phi_{(G,a)}(V,b)=H .
+\]
+For $Q\ge1$, suppose the derivatives of order $j$ of $G$, $a$, and $H$ are bounded respectively by
+\[
+     M Q^{(j-L-2)_+},\qquad M Q^j,\qquad BQ^j ,
+\]
+through orders $n+L+11$, $n+9$, and $n+9$ on their respective balls. Here $x_+=\max(x,0)$. The same solution satisfies
+\begin{equation}\label{iv:eq:window}
+      \|D^s(V,b)\|_{L^\infty(B_t)}
+           \le C(n,M) B Q^{s+9},\qquad 0\le s\le n .
+\end{equation}
+The constant is uniform over these backgrounds. The solution is chosen before $n$ and $Q$. This last quantifier lets us use a low estimate and a very high estimate on the very same correction.
+
+Here are the ingredients of the right inverse for \eqref{iv:eq:P}. On the unit cosphere the determinant and its frequency gradient never vanish together. On each of finitely many direction charts one solves the eikonal equation for the determinant, then transports amplitudes along its Hamilton flow. The differential cofactor of the four-by-four system converts the scalar leading term back to the four original rows. To see the effect of truncation, write $r\ge1$ for the mode size. After eight transport steps the mode defect, differentiated $s$ times in space, is bounded by $C_s(Q+r)^s r^{-9}$ under the stated derivative bounds on the background. The time cutoff is placed after the starting points of characteristics through the output ball have left the support of the data. The direction charts and the smaller physical ball can both be fixed by the reference jet neighborhood. This is the real-principal-type construction suggested by Nakamura and Maeda and by Long. \cite{nm,long}
+
+To turn the mode solutions into an exact inverse, pull the forcing back to a torus by a smooth map into the physical chart which agrees with the coordinate identity near zero. Multiply the input to the error operator by a cutoff equal to one near zero. The absolute value of each Fourier coefficient of this product is at most the sup norm of the input times the integral of the cutoff. The mode defects are summable in four frequency variables, and the zero mode contributes one further bounded term. By choosing the support small once, the sum of these bounds gives the error operator norm at most $1/2$ on continuous data. The resulting fixed-point equation therefore supplies one corrected forcing. Differentiating the residual operator gains one derivative from the summable excess decay. Iteration in regularity makes that same forcing smooth. To see the derivative count, let $B_j$ bound the $C^j$ norm of the reduced forcing on $B_\rho$. The four reduced unknowns satisfy
+\[
+              \|X\|_{C^s}\le C(s,M)
+                 \bigl(B_0 Q^{s+8}+B_8 Q^s+B_{s+8}\bigr)
+\]
+on a fixed solution ball. The three terms record derivatives on the background, on both the background and the forcing, and on the forcing itself. The algebraic reconstruction in \eqref{iv:eq:fourteen} takes one more derivative of $X$. Under $B_j\le C B Q^j$, each term at order $s+1$ is bounded by $C' B Q^{s+9}$. The product rule for the reconstruction coefficients then gives \eqref{iv:eq:window}. The finite constants and the core on which the equation is exact are uniform on the prescribed neighborhood of backgrounds.
+
+\subsection{Where all the corrections converge}
+Choose a smooth periodic chart into $B_t$ agreeing with the identity on $B_{2c}$. Start with $z_0=(F_*,a_*)$ and set
+\[
+ r_j=c(1+2^{-j}),\qquad w_j=c\,2^{-j-2},\qquad
+ E_j=g-\Phi(z_j),\qquad e_j=\|E_j\|_{C^9(B_{r_j})}.
+\]
+Choose $\chi_j=1$ on $B_{r_{j+1}}$ with support in $B_{r_{j+1}+w_j}\subset B_{r_j}$ and $s$th derivatives bounded by $C_s w_j^{-s}$. Denote the preceding frequency by $P_j$, and choose the new cutoff $T_j=P_j^{3/2}$, with $P_{j+1}=T_j$. For $P_0\ge\max(4,4/c)$ one has $P_j\ge 2^jP_0\ge w_j^{-1}$. Solve the linearized equation with input $\chi_jE_j$ by \eqref{iv:eq:window}. Pull this raw solution to the fixed periodic chart and split it into its modes of size at most $T_j$ and its remaining modes. Call the two parts $v_j$ and $h_j$, and put $z_{j+1}=z_j+v_j$. On $B_{r_{j+1}}$ we therefore have
+\[
+                         D\Phi_{z_j}(v_j+h_j)=E_j .
+\]
+
+We control the accumulated correction by the sum of its absolute Fourier coefficients with weight $r(k)^{d_0}$ for a mode of size $r(k)$, over all ten components. Choose $d_0$ greater than the fixed order of the reference neighborhood and than $L+2$. A small bound for this sum keeps the background admissible and its weight positive. Since the accumulated correction has frequencies at most $P_j$, each additional derivative beyond order $d_0$ costs at most one power of $P_j$. This supplies precisely the bounds on $G$ in \eqref{iv:eq:window}. The cutoff derivatives cost at most one such power per derivative as well.
+
+At order zero the raw correction is bounded by $C P_j^9 e_j$. At order $s$ it is bounded by $C_s P_j^{s+9}$, using the prescribed bounds for $g$. Summing the retained Fourier modes and estimating the remaining ones by integration by parts now gives, for every $s,m\ge0$,
+\begin{equation}\label{iv:eq:splitestimate}
+  \|v_j\|_{C^s}\le C_s T_j^{s+17}e_j,\qquad
+  \|h_j\|_{C^s}\le C_{s,m}T_j^{-m}.
+\end{equation}
+The first bound holds for the weighted coefficient sum of order $s$ as well. For the second bound, spending $h$ derivatives gives $C P_j^{s+h+17}/T_j^h$. With $h=2(s+17)+3m$ the identity $P_j^3=T_j^2$ turns this into $C T_j^{-m}$. This is the reason for separating the scale of the current map from that of its correction.
+
+For clarity, write $v_j=(V,b)$ and $z_j=(G,a)$. Subtracting the linear part from $\Phi(z_j+v_j)-\Phi(z_j)$ leaves exactly
+\[
+ a\,(\dd V)^{\mathsf T}\dd V
+ +b\bigl((\dd G)^{\mathsf T}\dd V+(\dd V)^{\mathsf T}\dd G\bigr)
+ +b\,(\dd V)^{\mathsf T}\dd V.
+\]
+Consequently the new residual equals $D\Phi_{z_j}h_j$ minus this expression on $B_{r_{j+1}}$. Taking nine derivatives uses at most ten derivatives of $V$. In \eqref{iv:eq:splitestimate} these cost $T_j^{27}e_j$. The rough bound $e_j\le C T_j^9$ absorbs the cubic factor. We obtain the recurrence for the actual metric error
+\begin{equation}\label{iv:eq:actualrecurrence}
+          e_{j+1}\le C T_j^{90}e_j^2+K_m T_j^{-m}
+                      \qquad(m=0,1,\ldots).
+\end{equation}
+The constants are independent of $j$ as long as the weighted coefficient sum stays below its fixed threshold.
+
+Here is how the threshold is preserved. Choose $p>\max(180,d_0+18)$ and a fixed integer $m_0>3p/2$. Enlarge $P_0$ until \eqref{iv:eq:actualrecurrence} with $m=m_0$ takes $e_j\le T_j^{-p}$ to $e_{j+1}\le T_j^{-3p/2}=T_{j+1}^{-p}$. Indeed $90-2p<-3p/2$. The total increase of the weighted coefficient sum is at most $C\sum_j T_j^{d_0+17-p}$, which can also be made smaller than its threshold by this choice of $P_0$. The two bounds thus hold together by induction when $e_0\le T_0^{-p}$. Once they hold, \eqref{iv:eq:actualrecurrence} improves decay of order $p$ to every order $p'<(2p-90)/(3/2)$. For instance, taking the midpoint between $p$ and this upper endpoint multiplies $p-180$ by $7/6$. Repetition yields $e_j=O_m(T_j^{-m})$ for every $m$.
+
+It follows from \eqref{iv:eq:splitestimate} that the series of corrections and all its differentiated series converge uniformly, order by order. Every window contains $B_c$. On that single open ball the limit $(F,a)$ is smooth, the weight is bounded below by a positive constant, and $C^1$ convergence of the maps gives $a\,\gam(F)=g$ since $e_j\to0$. This proves Proposition~\ref{iv:pr:open}.
+
+\section{Arbitrary smooth input and the lower bound}\label{iv:sec:sharp}
+Choose coordinates centered at the given point and apply an invertible linear change so that $g(0)=I$. Put $g_r(x)=(g_{ij}(rx))$. Choose $0<r_0\le1$ small enough that all the sets $r\overline B_\rho$, $0<r\le r_0$, lie in one compact subset of the original chart. On that set, each derivative of $g$ has a finite bound. Since $D^k g_r(x)=r^k(D^k g)(rx)$, this gives a single sequence $A_k$ for the entire family. Proposition~\ref{iv:pr:open} now supplies one $\varepsilon>0$. The zeroth derivatives converge uniformly to $I$ by continuity at the origin. Each derivative of orders one through nine tends uniformly to zero by the same scaling identity. We may therefore choose one $r>0$ with $\|g_r-I\|_{C^9(B_{2c})}\le\varepsilon$ and obtain $a_r\gam(F_r)=g_r$ on $B_c$.
+
+For $x\in rB_c$ set $\widetilde F(x)=rF_r(x/r)$ and $\widetilde a(x)=a_r(x/r)$. The chain rule gives $\widetilde a\,\gam(\widetilde F)=g$ with $\widetilde a>0$. Positive definiteness gives $\dd\widetilde F(0)$ rank four. Choose a linear projection $\pi:\R^9\to\R^4$ for which $\dd(\pi\widetilde F)(0)$ is invertible. On a smaller neighborhood $\pi\widetilde F$ is a diffeomorphism onto an open set by the inverse function theorem. There $\widetilde F$ is injective, with continuous inverse $(\pi\widetilde F)^{-1}\pi$ on its image. Returning to the original chart and taking $\lambda=\widetilde a^{-1}$ gives the claimed smooth conformal embedding.
+
+\begin{proposition}\label{iv:pr:lower}
+A positive definite polynomial metric near the origin in $\R^4$ has
+no smooth conformal immersion into $\R^8$ on any neighborhood of
+the origin.
+\end{proposition}
+\begin{proof}
+A scalar jet of order $j$ in four variables has
+$b_j=\binom{j+4}{4}$ coefficients, including its constant term.
+Consider the polynomial map
+\[
+       (j^{k+1}_0 F,j^k_0 a)\longmapsto j^k_0(a\gam(F)),
+           \qquad F:\R^4\to\R^8 .
+\]
+Allowing all scalar jets includes the reciprocal of every positive
+conformal factor. The domain dimension is $8b_{k+1}+b_k$ and the
+target dimension is $10b_k$. Since $b_{k+1}/b_k=(k+5)/(k+1)$,
+strict inequality holds for $k>31$. At $k=32$ the dimensions are
+$587265$ and $589050$. Every point of the domain is critical, so
+Sard's theorem gives image of measure zero. The jets with positive
+definite constant term form a nonempty open set. Choose a jet there
+outside the image and take its Taylor polynomial as the metric.
+It stays positive definite near zero. A local smooth conformal
+immersion would produce an excluded pair of jets. Inclusion of any
+smaller Euclidean target into $\R^8$ finishes the dimension
+comparison. \cite{sard,yw}
+\end{proof}
+Together with the construction in nine-space this proves
+Theorem~\ref{iv:th:main}.
+
+\section{How the two arguments came together}
+What I could recognize at sight in the three-dimensional argument was Astra's pair of quadratic normal coordinates. The last line of the theorem quantifies over an arbitrary smooth metric. I asked her to formalize the passage between those two statements. It runs through the hyperbolic estimate and the convergence of the corrections in every derivative.
+
+For the next dimension I suggested that Astra read Long's four-dimensional isometric paper alongside our three-dimensional argument. Long had six normal directions and a regular quartic. Could our conformal factor take the place of one of the six? The rational vector in \eqref{iv:eq:b} gives $h^{\mathsf T}b=2/3$. Subtracting $3hh^{\mathsf T}/2$ leaves a normal Gram matrix of rank five. My favorite check comes one line later. The top left $2$-by-$2$ block of Astra's matrix $H$ has determinant $3\cdot4-2^2=8$. Multiply by $-3/2$ and there is the $-12$ in the Gauss equation on the first coordinate plane. I had asked Astra how to save a coordinate. I had said nothing about curvature. It was there in the answer.
+
+I spent more on those sessions than I was comfortable spending. I also spent hours asking Astra how much of the proof was left, sometimes asking again before I had understood the answer. If someone wants to know what came of those nights, I would show them the two pages side by side. On Long's page there are six normal directions. On ours there are five, and you can put your finger on the term that took the place of the sixth.
+
+When I insisted on a complete Lean proof in dimension four, I wanted every quantifier checked, and I wanted to see how far Astra could carry a construction of her own through the kernel. I kept coming back to the radius. A different neighborhood for each derivative would have left me asking where the smooth map lived. In Section~\ref{iv:sec:inverse} the $j$th correction uses a ball of radius $c(1+2^{-j})$, with $c>0$ fixed before the first correction. I can point to $B_c$ and take any derivative there. One final restriction gives the embedding. What I wanted to hand another geometer was the source for the two claims that mattered to me. They can now ask their own copy of Lean to check that nine coordinates always suffice and that eight can fail.
+
+I chose the questions, suggested the comparison with Long, and asked for formal verification. Working in Codex, Astra developed the polynomial and Gram constructions, the analytic arguments, and the Lean implementations, and drafted this text under my direction. I take responsibility for how the claims are presented here.
+
+\subsection*{What the Lean kernel checked}
+In dimension three the declarations \nolinkurl{Schlafli.verified_local_conformal35} and \nolinkurl{Schlafli.verified_not_local_conformal34} give the existence theorem in five-space and the obstruction in four-space. In dimension four the corresponding statements are \nolinkurl{Conformal49.verified_local_conformal49} and \nolinkurl{Conformal49.optimal_dimension}. The latter states that nine is the least universal Euclidean target dimension. The input to the existence theorem is an arbitrary smooth positive definite metric on an open coordinate domain and any chosen point of that domain. The conclusion includes the topology of the embedding and the inner-product identity for every pair of tangent vectors.
+
+The four-dimensional proof constructs the analytic reference, solves the ten linearized equations as the background varies, and takes the smooth limit on the common ball. The source archive includes the expanded final statements, the build log, and the audit of 499 named declarations in Lean~4.19.0. Across the two developments, each of the four final existence and sharpness statements depends only on propositional extensionality, classical choice, and quotient soundness.
+
+For $n\ge5$ we use Yang and Wang's conformal Theorem~1.2. Their accompanying author note also credits Tianjiao Nie with a Lean formalization of their high-dimensional isometric Theorem~1.1. \cite{yw}
+
+\clearpage
+\appendix
+\section{Reproducing the finite algebra}\label{iv:ap:check}
+All component checks can be performed over the rationals before
+introducing square roots. For the Gram data, construct the tensor
+entries $S_{ij,kl}=\sum_\alpha c'_\alpha
+v_{\alpha i}v_{\alpha j}v_{\alpha k}v_{\alpha l}$ from
+Section~\ref{iv:sec:gram}, where $c'_\alpha=|c_\alpha|$ for
+$\alpha\le7$ and $c'_8=-9/19$. Subtract $3h_{ij}h_{kl}/2$.
+For each of the one hundred entries compare this difference with
+$\sum_\alpha w_\alpha(Z_\alpha)_{ij}(Z_\alpha)_{kl}$. For the
+curvature check, loop separately over the $4^4$ ordered quadruples
+in \eqref{iv:eq:dataGauss}. This also tests the positions of the
+indices in the Gauss convention.
+
+The five factors can also be reconstructed directly from the
+subtracted matrix. Starting with $D^{(0)}=D$, take a positive
+diagonal pivot $q=D^{(j)}_{ii}$ and form
+\[
+      D^{(j+1)}=D^{(j)}
+          -D^{(j)}_{\cdot i}D^{(j)}_{i\cdot}/q.
+\]
+Clear denominators in the pivot row and divide by the greatest
+common divisor to obtain an integral row $z$. If the original
+row was $tz$, its square has weight $t^2/q$. The pivot positions
+$24,22,23,13,11$, in that order, give the five rows in
+Table~\ref{iv:tab:gram} and then a zero residual. This supplies a
+second way of generating the normal data from the eight evaluation
+points and the single form $H$.
+
+To check the indexing in the quartic calculation, put
+$(x,y,z,w)=(\xi_1,\xi_2,\xi_3,\xi_4)$ and write
+$p=\sum_{j=0}^4w^j q_{4-j}(x,y,z)$. Direct determinant expansion
+gives the following small coefficients as intermediate checks:
+\begin{align*}
+ q_0={}&12,\qquad q_1=51x-2y-13z,\\
+ q_2={}&-129x^2+183xy+139xz-36y^2-163yz,\\
+ q_3={}&93x^3-206x^2y-165x^2z+87xy^2+270xyz+39xz^2\\
+       &\hspace{8pt}-28y^3-63y^2z-40yz^2+z^3 .
+\end{align*}
+The missing $z^2$ coefficient of $q_2$ is zero. The full polynomial
+including its $w$-independent part is specified by the displayed
+four matrices in Section~\ref{iv:sec:quartic}.
+
+Here is an explicit coefficient rule for the modular check. Write
+$p=\sum_\alpha p_\alpha \xi^\alpha$, taking coefficients outside
+degree four or with a negative index to be zero. For a row $\nu$ of
+degree nine and a source column $(i,\mu)$ of degree six, the entry
+of \eqref{iv:eq:mac} is zero if $\nu-\mu$ has a negative coordinate;
+otherwise it is
+\[
+              (\nu_i-\mu_i+1)p_{\nu-\mu+e_i}.
+\]
+The coefficients $p_\alpha$ themselves come from the ordinary
+four-by-four determinant of the displayed $Q_\mu\xi$, divided by
+two. Form the selected columns in block order, reduce all entries
+modulo $101$, and perform elimination without rescaling pivot rows.
+In each column move the first available nonzero pivot row into
+place, retain its sign contribution, and subtract pivot multiples
+from the rows below. The product of pivots, with the accumulated
+sign, is $44$. The same construction gives $80$ modulo $103$.
+As an additional check, solving the selected rational system for the
+four coordinate pure powers and clearing denominators gives four
+integral identities. Multiplication back into the matrix checks all
+$4\cdot220=880$ target coefficients. The finite-field certificate
+by itself suffices for Lemma~\ref{iv:le:quartic}. \cite{long}
+
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{bgy} R. L. Bryant, P. A. Griffiths and D. Yang,
+Characteristics and existence of isometric embeddings,
+\emph{Duke Math. J.} \textbf{50} (1983), no.~4, 893--994.
+\href{https://doi.org/10.1215/S0012-7094-83-05040-8}{DOI}.
+\href{https://publications.ias.edu/sites/default/files/characteristics.pdf}{Author-hosted full text}.
+\bibitem{chern} S.-S. Chern, An elementary proof of the existence of isothermal parameters on a surface, \emph{Proc. Amer. Math. Soc.} \textbf{6} (1955), 771--782. \href{https://doi.org/10.1090/S0002-9939-1955-0074856-1}{DOI}.
+\bibitem{gantumur} T. Gantumur, \emph{The Cauchy--Kovalevskaya theorem}, McGill University lecture notes, 2014, \S6, pp.~14--16. \href{https://www.math.mcgill.ca/gantumur/math580f14/analytic.pdf}{Lecture notes}.
+\bibitem{jm} H. Jacobowitz and J. D. Moore, The Cartan--Janet theorem
+for conformal embeddings, \emph{Indiana Univ. Math. J.}
+\textbf{23} (1973), 187--203.
+\href{https://doi.org/10.1512/iumj.1974.23.23015}{DOI}.
+\bibitem{kowalevsky} S. von Kowalevsky, Zur Theorie der partiellen Differentialgleichungen, \emph{J. Reine Angew. Math.} \textbf{80} (1875), 1--32. \href{https://doi.org/10.1515/9783112342428-001}{Original article}.
+\bibitem{long} Z. Long, Smooth local isometric embeddings in
+dimension four, arXiv:2611.10598v1 (2026), especially
+Theorems 2.1 and 3.1 and Proposition 4.2.
+\href{https://arxiv.org/html/2611.10598v1}{Versioned preprint}.
+\bibitem{nm} G. Nakamura and Y. Maeda, Local smooth isometric
+embeddings of low-dimensional Riemannian manifolds into Euclidean
+spaces, \emph{Trans. Amer. Math. Soc.} \textbf{313} (1989), 1--51.
+\href{https://doi.org/10.1090/S0002-9947-1989-0992597-8}{DOI}.
+\bibitem{nash} J. Nash, The imbedding problem for Riemannian manifolds,
+\emph{Ann. of Math.} (2) \textbf{63} (1956), no.~1, 20--63.
+\href{https://doi.org/10.2307/1969989}{DOI}.
+\bibitem{sard} A. Sard, The measure of the critical values of
+differentiable maps, \emph{Bull. Amer. Math. Soc.} \textbf{48}
+(1942), 883--890.
+\href{https://doi.org/10.1090/S0002-9904-1942-07811-6}{DOI}.
+\bibitem{seeley} R. T. Seeley, Extension of $C^\infty$ functions
+defined in a half space, \emph{Proc. Amer. Math. Soc.} \textbf{15}
+(1964), 625--626.
+\href{https://doi.org/10.1090/S0002-9939-1964-0165392-8}{DOI}.
+\bibitem{yw} W. Yang and Y. Wang, Smooth local isometric and
+conformal embeddings in optimal dimension, Hexagon:2610.00378v4
+(2026), especially Theorem 1.2 and Sections 4--5.
+\href{https://hexagonmath.org/pdf/2610.00378v4}{Versioned preprint}. \href{https://hexagonmath.org/2610.00378v4}{Authors' note on formalization}.
+\end{thebibliography}
+\end{document}

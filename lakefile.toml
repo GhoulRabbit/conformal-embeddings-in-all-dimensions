@@ -1,0 +1,17 @@
+name = "localConformalEmbeddings"
+version = "1.0.0"
+defaultTargets = ["ConformalEmbeddings"]
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.19.0"
+
+[[lean_lib]]
+name = "Schlafli"
+
+[[lean_lib]]
+name = "Conformal49"
+
+[[lean_lib]]
+name = "ConformalEmbeddings"
