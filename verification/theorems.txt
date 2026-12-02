@@ -1,0 +1,18 @@
+@[reducible] def ConformalEmbeddings.IsOptimalDimension : ℕ → ℕ → Prop :=
+fun n N => IsLeast {m | Schlafli.LocalMetricTarget n m fun a => 0 < a} N
+Schlafli.verified_local_conformal35 : Schlafli.LocalConformal35
+Schlafli.verified_not_local_conformal34 : ¬Schlafli.LocalMetricTarget 3 4 fun a => 0 < a
+Conformal49.verified_local_conformal49 : Schlafli.LocalConformal49
+Conformal49.Sharpness.polynomial_germ_lower_bound :
+  ∃ Ω g,
+    IsOpen Ω ∧
+      0 ∈ Ω ∧
+        (∀ (i j : Fin 4), ∃ P, ∀ (x : Conformal49.Sharpness.E), g x i j = (MvPolynomial.eval x) P) ∧
+          (∀ (i j : Fin 4), AnalyticOnNhd ℝ (fun x => g x i j) Set.univ) ∧
+            (∀ x ∈ Ω, (g x).PosDef) ∧ ∀ n ≤ 8, ¬Conformal49.Sharpness.LocalGram g Ω n
+ConformalEmbeddings.sharp_dimensions : IsOptimalDimension 3 5 ∧ IsOptimalDimension 4 9
+ConformalEmbeddings.optimal_dimension {n : ℕ} (hn : n = 3 ∨ n = 4) : IsOptimalDimension n (n * (n + 1) / 2 - 1)
+'ConformalEmbeddings.optimal_dimension_three' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConformalEmbeddings.optimal_dimension_four' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConformalEmbeddings.sharp_dimensions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'ConformalEmbeddings.optimal_dimension' depends on axioms: [propext, Classical.choice, Quot.sound]
