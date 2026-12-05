@@ -1,8 +1,10 @@
-# Sharp local conformal embedding dimensions in dimensions three and four
+# Conformal Embeddings in All Dimensions
 
 Read the [manuscript (PDF)](paper.pdf) or its [LaTeX source](paper.tex). The formal proofs in this repository cover source dimensions three and four. The manuscript also explains how these results combine with the results in the other dimensions.
 
-Every smooth Riemannian three-metric admits a smooth local conformal embedding in Euclidean five-space around each prescribed point. Every smooth four-metric admits one in Euclidean nine-space. In each case the Euclidean target dimension is the least one that works for every metric.
+**What are the optimal dimensions for smooth local conformal embeddings of three- and four-dimensional Riemannian metrics into Euclidean space?** The sharp target dimensions are **5 and 9**, respectively. Around any prescribed point, every smooth three-metric admits a conformal embedding into Euclidean five-space and every smooth four-metric admits one into Euclidean nine-space. In each source dimension there are smooth metric germs for which one fewer target coordinate fails.
+
+**三维、四维光滑黎曼度量局部共形嵌入欧氏空间的最佳维数是多少？** 三维是 **5**，四维是 **9**。对任意光滑黎曼度量和任意指定点，都可以在该点的某个邻域上实现这样的嵌入。两个数都是最优的。论文 *Conformal Embeddings in All Dimensions* 及随附的 Lean 4 证明给出了这两个低维结论。
 
 ```lean
 import ConformalEmbeddings

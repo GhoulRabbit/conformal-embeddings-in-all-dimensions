@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conformal Embeddings in All Dimensions | Sharp local dimensions in 3D and 4D</title>
+  <meta name="description" content="What are the optimal Euclidean target dimensions for smooth local conformal embeddings of three- and four-dimensional Riemannian metrics? Five and nine, respectively. Research preprint by Zirun Nie with Lean 4 proofs.">
+  <meta name="citation_title" content="Conformal Embeddings in All Dimensions">
+  <meta name="citation_author" content="Nie, Zirun">
+  <meta name="citation_author_institution" content="Qiuzhen College, Tsinghua University">
+  <meta name="citation_publication_date" content="2026/12/02">
+  <meta name="citation_pdf_url" content="https://ghoulrabbit.github.io/conformal-embeddings-in-all-dimensions/paper.pdf">
+  <link rel="canonical" href="https://ghoulrabbit.github.io/conformal-embeddings-in-all-dimensions/">
+  <link rel="alternate" type="application/pdf" href="paper.pdf" title="Full paper">
+  <style>
+    html { color: #171717; background: #fff; }
+    body { max-width: 45rem; margin: 0 auto; padding: 3rem 1.4rem 4rem; font: 1.08rem/1.65 "Times New Roman", SimSun, serif; }
+    h1, h2 { line-height: 1.22; }
+    h1 { margin: 0 0 .6rem; font-size: clamp(2rem, 6vw, 2.75rem); }
+    h2 { margin: 2.1rem 0 .45rem; font-size: 1.35rem; }
+    p { margin: .45rem 0 1rem; }
+    a { color: inherit; text-underline-offset: .18em; }
+    nav { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: 1.15rem 0 2rem; }
+    @media print { body { max-width: none; padding: 0; } }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Conformal Embeddings in All Dimensions</h1>
+      <p>Zirun Nie · Qiuzhen College, Tsinghua University<br>
+        Preprint · <time datetime="2026-12-02">2 December 2026</time></p>
+      <nav aria-label="Research materials">
+        <a href="paper.pdf">Read the paper (PDF)</a>
+        <a href="https://github.com/GhoulRabbit/conformal-embeddings-in-all-dimensions">Lean proofs and source</a>
+      </nav>
+    </header>
+    <section>
+      <h2>What are the optimal dimensions for smooth local conformal embeddings of three- and four-dimensional Riemannian metrics?</h2>
+      <p><strong>The sharp Euclidean target dimensions are 5 and 9, respectively.</strong> For every smooth metric and every prescribed point, a neighborhood of that point admits a smooth conformal embedding into the indicated Euclidean space. In each source dimension some metric germ requires that many coordinates.</p>
+      <p>In dimension three, a polynomial reference map yields a strictly hyperbolic linearization. In dimension four, a conformal factor replaces one normal direction while preserving the characteristic quartic. The preprint includes Lean 4 proofs of existence and optimality in both dimensions. Combined with the known results in the remaining dimensions, the optimal target dimension is <i>n</i>(<i>n</i> + 1)/2 − 1 for <i>n</i> ≥ 2 and is 1 for <i>n</i> = 1.</p>
+    </section>
+    <section lang="zh-CN">
+      <h2>三维、四维光滑黎曼度量局部共形嵌入欧氏空间的最佳维数是多少？</h2>
+      <p><strong>三维是 5，四维是 9。</strong>给定任意光滑黎曼度量和任意点，都可以在这个点的某个邻域上实现共形嵌入。共形允许长度按一个随位置变化的正因子缩放，并保持角度。两个维数都是最优的。对于某些度量，把目标欧氏空间再减去一维，局部嵌入就会失败。</p>
+    </section>
+  </main>
+</body>
+</html>
