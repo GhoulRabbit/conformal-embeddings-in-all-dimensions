@@ -1,5 +1,7 @@
 # Conformal Embeddings in All Dimensions
 
+[Public paper page, abstract and citation](https://ghoulrabbit.github.io/conformal-embeddings-in-all-dimensions/)
+
 Read the [manuscript (PDF)](paper.pdf) or its [LaTeX source](paper.tex). The formal proofs in this repository cover source dimensions three and four. The manuscript also explains how these results combine with the results in the other dimensions.
 
 **What are the optimal dimensions for smooth local conformal embeddings of three- and four-dimensional Riemannian metrics into Euclidean space?** The sharp target dimensions are **5 and 9**, respectively. Around any prescribed point, every smooth three-metric admits a conformal embedding into Euclidean five-space and every smooth four-metric admits one into Euclidean nine-space. In each source dimension there are smooth metric germs for which one fewer target coordinate fails.

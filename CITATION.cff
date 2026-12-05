@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this preprint when referring to the result."
+title: "Conformal Embeddings in All Dimensions"
+type: generic
+authors:
+  - family-names: "Nie"
+    given-names: "Zirun"
+date-released: "2026-12-02"
+url: "https://ghoulrabbit.github.io/conformal-embeddings-in-all-dimensions/"
+repository-code: "https://github.com/GhoulRabbit/conformal-embeddings-in-all-dimensions"
