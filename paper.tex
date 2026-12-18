@@ -1,11 +1,12 @@
-\documentclass[11pt]{article}
-\usepackage{fontspec}\setmainfont{TeX Gyre Termes}
+\documentclass[12pt,a4paper]{article}
+\usepackage{fontspec}\setmainfont{Times New Roman}
 \usepackage{microtype,tabularx}
-\usepackage[a4paper,top=25mm,bottom=25mm,left=30mm,right=30mm]{geometry}
+\usepackage[hmargin=27mm,top=23mm,bottom=25mm]{geometry}
 \usepackage{amsmath,amssymb,amsthm,mathtools,booktabs,array,float}
 \usepackage{xcolor}
+\usepackage{unicode-math}
+\setmathfont{texgyretermes-math.otf}
 \usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=black]{hyperref}
-\hypersetup{pdftitle={Local smooth conformal embeddings of four-dimensional Riemannian metrics in Euclidean nine-space},pdfauthor={Zirun Nie},bookmarksnumbered=true}
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
 \newtheorem{proposition}[theorem]{Proposition}
@@ -19,23 +20,29 @@
 \newcommand{\norm}[1]{\lVert #1\rVert}\newcommand{\ip}[2]{\langle #1,#2\rangle}
 \numberwithin{equation}{section}
 \allowdisplaybreaks[2]\setlength{\emergencystretch}{1.6em}
-
 \newcommand{\Z}{\mathbb{Z}}\newcommand{\T}{\mathbb{T}}
 \newcommand{\dif}{\mathrm d}\newcommand{\op}{\operatorname{Op}}
 \newcommand{\supp}{\operatorname{supp}}\newcommand{\wt}{\langle k\rangle_1}
 \numberwithin{equation}{section}
 \hypersetup{pdftitle={Conformal Embeddings in All Dimensions},pdfauthor={Zirun Nie},bookmarksnumbered=true}
 \setcounter{tocdepth}{1}\setlength{\emergencystretch}{4em}
+\setlength{\parskip}{6bp}
+\setlength{\parindent}{1.15em}
+\raggedbottom
+\widowpenalty=6500
+\clubpenalty=6500
+\AtBeginDocument{\fontsize{12bp}{19bp}\selectfont}
 \begin{document}
 \begin{center}
-{\LARGE\bfseries Conformal Embeddings in All Dimensions\par}
+{\fontsize{19bp}{23bp}\selectfont\bfseries Conformal Embeddings in All Dimensions\par}
 \vspace{3pt}{\large Complete Lean proofs of the sharp bounds in dimensions three and four\par}
-\vspace{7pt}{\large Zirun Nie\par}{\small Qiuzhen College, Tsinghua University\par}
-\vspace{2pt}{\small Research manuscript for review\par}
+\vspace{6pt}{\large Zirun Nie\par}
+{\small Qiuzhen College, Tsinghua University\par}
+\vspace{3pt}Version 1.0, 2 December 2026
 \end{center}
-\begin{abstract}
+\noindent\textbf{Abstract.}
 Every smooth Riemannian three-metric admits a local conformal embedding in $\R^5$, and every smooth four-metric admits one in $\R^9$. We give complete Lean~4 proofs of both existence theorems and of the obstructions in $\R^4$ and $\R^8$ that make the bounds sharp. In dimension three an explicit polynomial model yields a strictly hyperbolic linearization. In dimension four the conformal factor takes the place of a normal direction in Long's rank-six Gram tensor. The same rank drop that preserves the characteristic quartic prescribes the curvature at the base point. The formal proof realizes these data by an analytic reference embedding and proves that the nonlinear corrections converge in every derivative on one ball of positive radius. Together with isothermal coordinates and the theorem of Yang and Wang for $n\ge5$, these results determine the sharp local target dimension in every dimension. It is $n(n+1)/2-1$ for $n\ge2$ and one for $n=1$.
-\end{abstract}
+
 
 \section{Why five, why nine?}
 I was an undergraduate at Qiuzhen College when I read Yang and Wang's theorem. I kept looking at the hypothesis $n\ge5$ and putting the two smaller integers into their formula. Five and nine. Could I put a proof next to even one of those numbers? I asked Astra to try the three-dimensional case. Astra came back with a polynomial solution of the limiting equation. I could write both normal coordinates on one line. I wanted to know what else those two little quadratics could do.
@@ -1556,7 +1563,7 @@ I spent more on those sessions than I was comfortable spending. I also spent hou
 
 When I insisted on a complete Lean proof in dimension four, I wanted every quantifier checked, and I wanted to see how far Astra could carry a construction of her own through the kernel. I kept coming back to the radius. A different neighborhood for each derivative would have left me asking where the smooth map lived. In Section~\ref{iv:sec:inverse} the $j$th correction uses a ball of radius $c(1+2^{-j})$, with $c>0$ fixed before the first correction. I can point to $B_c$ and take any derivative there. One final restriction gives the embedding. What I wanted to hand another geometer was the source for the two claims that mattered to me. They can now ask their own copy of Lean to check that nine coordinates always suffice and that eight can fail.
 
-I chose the questions, suggested the comparison with Long, and asked for formal verification. Working in Codex, Astra developed the polynomial and Gram constructions, the analytic arguments, and the Lean implementations, and drafted this text under my direction. I take responsibility for how the claims are presented here.
+
 
 \subsection*{What the Lean kernel checked}
 In dimension three the declarations \nolinkurl{Schlafli.verified_local_conformal35} and \nolinkurl{Schlafli.verified_not_local_conformal34} give the existence theorem in five-space and the obstruction in four-space. In dimension four the corresponding statements are \nolinkurl{Conformal49.verified_local_conformal49} and \nolinkurl{Conformal49.optimal_dimension}. The latter states that nine is the least universal Euclidean target dimension. The input to the existence theorem is an arbitrary smooth positive definite metric on an open coordinate domain and any chosen point of that domain. The conclusion includes the topology of the embedding and the inner-product identity for every pair of tangent vectors.
@@ -1632,7 +1639,9 @@ integral identities. Multiplication back into the matrix checks all
 $4\cdot220=880$ target coefficients. The finite-field certificate
 by itself suffices for Lemma~\ref{iv:le:quartic}. \cite{long}
 
-\clearpage
+\section*{Acknowledgment}
+I chose the questions, suggested the comparison with Long, and asked for formal verification. Working in Codex, Astra developed the polynomial and Gram constructions, the analytic arguments, and the Lean implementations, and drafted this text under my direction. I take responsibility for how the claims are presented here.
+
 \begin{thebibliography}{99}
 \bibitem{bgy} R. L. Bryant, P. A. Griffiths and D. Yang,
 Characteristics and existence of isometric embeddings,
