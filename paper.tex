@@ -35,7 +35,6 @@
 \begin{document}
 \begin{center}
 {\fontsize{19bp}{23bp}\selectfont\bfseries Conformal Embeddings in All Dimensions\par}
-\vspace{3pt}{\large Complete Lean proofs of the sharp bounds in dimensions three and four\par}
 \vspace{6pt}{\large Zirun Nie\par}
 {\small Qiuzhen College, Tsinghua University\par}
 \vspace{3pt}Version 1.0, 2 December 2026
@@ -44,10 +43,10 @@
 Every smooth Riemannian three-metric admits a local conformal embedding in $\R^5$, and every smooth four-metric admits one in $\R^9$. We give complete Lean~4 proofs of both existence theorems and of the obstructions in $\R^4$ and $\R^8$ that make the bounds sharp. In dimension three an explicit polynomial model yields a strictly hyperbolic linearization. In dimension four the conformal factor takes the place of a normal direction in Long's rank-six Gram tensor. The same rank drop that preserves the characteristic quartic prescribes the curvature at the base point. The formal proof realizes these data by an analytic reference embedding and proves that the nonlinear corrections converge in every derivative on one ball of positive radius. Together with isothermal coordinates and the theorem of Yang and Wang for $n\ge5$, these results determine the sharp local target dimension in every dimension. It is $n(n+1)/2-1$ for $n\ge2$ and one for $n=1$.
 
 
-\section{Why five, why nine?}
-I was an undergraduate at Qiuzhen College when I read Yang and Wang's theorem. I kept looking at the hypothesis $n\ge5$ and putting the two smaller integers into their formula. Five and nine. Could I put a proof next to even one of those numbers? I asked Astra to try the three-dimensional case. Astra came back with a polynomial solution of the limiting equation. I could write both normal coordinates on one line. I wanted to know what else those two little quadratics could do.
+\section{Sharp dimensions for local conformal embeddings}
+Yang and Wang proved that every smooth Riemannian metric of dimension $n\ge5$ admits a local conformal embedding in Euclidean space of dimension $n(n+1)/2-1$ \cite{yw}. The same formula gives five in dimension three and nine in dimension four. We prove that both bounds hold and are sharp.
 
-Here is what the numbers measure. A metric $g$ assigns a positive definite inner product $g_p$ to each tangent space, smoothly in $p$. With $N$ Euclidean coordinates we seek one smooth map $F$ near a given $p$ and one positive smooth function $\lambda$ there such that
+A metric $g$ assigns a positive definite inner product $g_p$ to each tangent space, smoothly in $p$. With $N$ Euclidean coordinates we seek one smooth map $F$ near a given $p$ and one positive smooth function $\lambda$ there such that
 \[
   \langle dF_xv,dF_xw\rangle=\lambda(x)g_x(v,w)
 \]
@@ -70,7 +69,7 @@ A count explains the sharp threshold for $n\ge3$. Fix an origin and let $J_k=\bi
 
 The two constructions below share a question one can ask before attempting any estimates. Which linear equation is left when the algebraic unknowns have been eliminated? For $n=3$ its answer is a cubic with three separated real roots. For $n=4$ we use a quartic characteristic surface whose projective points are regular. The energy estimate used for the cubic and the real-principal-type construction used for the quartic are presented separately. The same piece of notation, the conformal factor, plays two quite different geometric roles.
 
-\section{Five coordinates for a three-metric}
+\section{Local conformal embeddings in dimension three}
 
 \begin{theorem}\label{iii:th:main}
 Let $g$ be a $C^\infty$ positive definite Riemannian metric on an open
@@ -108,7 +107,7 @@ the \emph{previous} cutoff, since all changes of background so far have
 that frequency bound. The new cutoff grows faster; the resulting
 margin controls the discarded tail without changing the neighborhood.
 
-\section{A seed with a hyperbolic linearization}\label{iii:sec:seed}
+\section{A polynomial model with hyperbolic linearization}\label{iii:sec:seed}
 
 Translate the base point to the origin and make a linear change of
 coordinates so that $g(0)=I$. Two positive parameters will be chosen:
@@ -132,7 +131,7 @@ Indeed $aG=I+s\mathcal P_s(z)$. Its left-hand side extends polynomially
 to $s=0$. This permits a seed with prescribed second derivatives in
 the normal components.
 
-The two normal Hessians Astra found have integer entries between $-2$ and $2$. The scalar correction takes one more matrix, $P$. The three are
+The two normal Hessians have integer entries between $-2$ and $2$. The scalar correction takes one more matrix, $P$. The three are
 \[
  B^1=\begin{pmatrix}2&1&1\\1&0&-2\\1&-2&0\end{pmatrix},\quad
  B^2=\begin{pmatrix}0&1&-2\\1&2&1\\-2&1&0\end{pmatrix},\quad
@@ -428,7 +427,7 @@ bound each term by $C|h|w_4(h)$. This proves that
 $\mathsf H L_1+L_1^*\mathsf H$ has bounded quadratic form on
 trigonometric polynomials, although $L_1$ has order one.
 
-\paragraph{Passing through both filters.}
+\paragraph{Estimates for the two smoothing operators.}
 For $N\ge1$ let $\Sigma$ be multiplication in Fourier space by
 $\sigma_k=\max(0,\min(1,2-|k|/N))$. The Galerkin generator is
 $\Sigma(L_1+E)\Sigma$ with source $\Sigma f$.
@@ -905,7 +904,7 @@ $z_n\to z$ in $C^1$ there and $\mathcal P_s$ is polynomial in the
 state and its first derivatives, \eqref{iii:eq:reduced} holds on this
 fixed open cube.
 
-\subsection{Returning to the metric}
+\subsection{Recovery of the prescribed metric}
 
 The guard bounds $\|w\|_\infty$ and $\|D u\|_\infty$ on the cube
 by fixed constants, including the seed. The startup choice of
@@ -948,7 +947,7 @@ where it remains positive definite. A conformal immersion would give
 the excluded jet with $a$ the reciprocal of its positive factor.
 \end{proof}
 
-\section{A metric direction in the four-dimensional system}
+\section{Local conformal embeddings in dimension four}
 Let $\delta_N$ denote the Euclidean metric on $\R^N$. For a smooth
 map $F$ from a coordinate domain set $\gam(F)=F^*\delta_N$. Its
 entries are $\gam(F)_{ij}=\ip{\pa_iF}{\pa_jF}$. We seek a single
@@ -993,7 +992,7 @@ off-diagonal entry contributes twice. We retain this convention in
 the symbol calculations and specify the coordinates used for the
 Gram calculations separately.
 
-\section{What the conformal factor does to the symbol}\label{iv:sec:symbol}
+\section{The principal symbol of the conformal system}\label{iv:sec:symbol}
 Write $a=\lambda^{-1}$ and consider the map
 \[
                \Phi(F,a)=a\gam(F).
@@ -1110,7 +1109,7 @@ and the seven squares vanish simultaneously on one line in that
 hyperplane. This gives positivity and rank six. The construction of
 $S$ and its characteristic certificate belong to Long. \cite[Prop.~4.2]{long}
 
-The direction we took out of the normal Gram tensor had to represent a positive definite metric. When I suggested trying Long's construction I had no candidate for that metric. Astra's choice was
+The direction removed from the normal Gram tensor must represent a positive definite metric. We take
 \begin{equation}\label{iv:eq:H}
  H=\begin{pmatrix}
  3&2&0&1\\2&4&0&0\\0&0&6&0\\1&0&0&1
@@ -1483,7 +1482,7 @@ To turn the mode solutions into an exact inverse, pull the forcing back to a tor
 \]
 on a fixed solution ball. The three terms record derivatives on the background, on both the background and the forcing, and on the forcing itself. The algebraic reconstruction in \eqref{iv:eq:fourteen} takes one more derivative of $X$. Under $B_j\le C B Q^j$, each term at order $s+1$ is bounded by $C' B Q^{s+9}$. The product rule for the reconstruction coefficients then gives \eqref{iv:eq:window}. The finite constants and the core on which the equation is exact are uniform on the prescribed neighborhood of backgrounds.
 
-\subsection{Where all the corrections converge}
+\subsection{Convergence on a fixed ball}
 Choose a smooth periodic chart into $B_t$ agreeing with the identity on $B_{2c}$. Start with $z_0=(F_*,a_*)$ and set
 \[
  r_j=c(1+2^{-j}),\qquad w_j=c\,2^{-j-2},\qquad
@@ -1554,18 +1553,12 @@ comparison. \cite{sard,yw}
 Together with the construction in nine-space this proves
 Theorem~\ref{iv:th:main}.
 
-\section{How the two arguments came together}
-What I could recognize at sight in the three-dimensional argument was Astra's pair of quadratic normal coordinates. The last line of the theorem quantifies over an arbitrary smooth metric. I asked her to formalize the passage between those two statements. It runs through the hyperbolic estimate and the convergence of the corrections in every derivative.
+\section{Comparison of the constructions in dimensions three and four}
+In dimension three the two quadratic normal coordinates yield a hyperbolic linearization. The energy estimate then controls successive corrections for an arbitrary smooth metric. In dimension four the conformal factor replaces one of the six normal directions in Long's construction. The vector in \eqref{iv:eq:b} satisfies $h^{\mathsf T}b=2/3$, so subtracting $3hh^{\mathsf T}/2$ leaves a normal Gram matrix of rank five. This subtraction also determines the curvature contribution. The leading $2$-by-$2$ block of $H$ has determinant $3\cdot4-2^2=8$, which gives $-12$ after multiplication by $-3/2$ in the Gauss equation for the first coordinate plane.
 
-For the next dimension I suggested that Astra read Long's four-dimensional isometric paper alongside our three-dimensional argument. Long had six normal directions and a regular quartic. Could our conformal factor take the place of one of the six? The rational vector in \eqref{iv:eq:b} gives $h^{\mathsf T}b=2/3$. Subtracting $3hh^{\mathsf T}/2$ leaves a normal Gram matrix of rank five. My favorite check comes one line later. The top left $2$-by-$2$ block of Astra's matrix $H$ has determinant $3\cdot4-2^2=8$. Multiply by $-3/2$ and there is the $-12$ in the Gauss equation on the first coordinate plane. I had asked Astra how to save a coordinate. I had said nothing about curvature. It was there in the answer.
+Both constructions require convergence in every derivative on a common neighborhood. In Section~\ref{iv:sec:inverse} the $j$th correction uses a ball of radius $c(1+2^{-j})$, where $c>0$ is fixed before the iteration. The estimates therefore hold at every derivative order on $B_c$. A final restriction gives the embedding.
 
-I spent more on those sessions than I was comfortable spending. I also spent hours asking Astra how much of the proof was left, sometimes asking again before I had understood the answer. If someone wants to know what came of those nights, I would show them the two pages side by side. On Long's page there are six normal directions. On ours there are five, and you can put your finger on the term that took the place of the sixth.
-
-When I insisted on a complete Lean proof in dimension four, I wanted every quantifier checked, and I wanted to see how far Astra could carry a construction of her own through the kernel. I kept coming back to the radius. A different neighborhood for each derivative would have left me asking where the smooth map lived. In Section~\ref{iv:sec:inverse} the $j$th correction uses a ball of radius $c(1+2^{-j})$, with $c>0$ fixed before the first correction. I can point to $B_c$ and take any derivative there. One final restriction gives the embedding. What I wanted to hand another geometer was the source for the two claims that mattered to me. They can now ask their own copy of Lean to check that nine coordinates always suffice and that eight can fail.
-
-
-
-\subsection*{What the Lean kernel checked}
+\subsection*{Scope of the Lean proofs}
 In dimension three the declarations \nolinkurl{Schlafli.verified_local_conformal35} and \nolinkurl{Schlafli.verified_not_local_conformal34} give the existence theorem in five-space and the obstruction in four-space. In dimension four the corresponding statements are \nolinkurl{Conformal49.verified_local_conformal49} and \nolinkurl{Conformal49.optimal_dimension}. The latter states that nine is the least universal Euclidean target dimension. The input to the existence theorem is an arbitrary smooth positive definite metric on an open coordinate domain and any chosen point of that domain. The conclusion includes the topology of the embedding and the inner-product identity for every pair of tangent vectors.
 
 The four-dimensional proof constructs the analytic reference, solves the ten linearized equations as the background varies, and takes the smooth limit on the common ball. The source archive includes the expanded final statements, the build log, and the audit of 499 named declarations in Lean~4.19.0. Across the two developments, each of the four final existence and sharpness statements depends only on propositional extensionality, classical choice, and quotient soundness.
@@ -1574,7 +1567,7 @@ For $n\ge5$ we use Yang and Wang's conformal Theorem~1.2. Their accompanying aut
 
 \clearpage
 \appendix
-\section{Reproducing the finite algebra}\label{iv:ap:check}
+\section{Verification of the algebraic identities}\label{iv:ap:check}
 All component checks can be performed over the rationals before
 introducing square roots. For the Gram data, construct the tensor
 entries $S_{ij,kl}=\sum_\alpha c'_\alpha
@@ -1640,7 +1633,7 @@ $4\cdot220=880$ target coefficients. The finite-field certificate
 by itself suffices for Lemma~\ref{iv:le:quartic}. \cite{long}
 
 \section*{Acknowledgment}
-I chose the questions, suggested the comparison with Long, and asked for formal verification. Working in Codex, Astra developed the polynomial and Gram constructions, the analytic arguments, and the Lean implementations, and drafted this text under my direction. I take responsibility for how the claims are presented here.
+I chose the questions, suggested the comparison with Long, and asked for formal verification. Astra, an AI assistant from OpenAI, developed the polynomial and Gram constructions, the analytic arguments, and the Lean implementations, and drafted this text under my direction. I take responsibility for how the claims are presented here.
 
 \begin{thebibliography}{99}
 \bibitem{bgy} R. L. Bryant, P. A. Griffiths and D. Yang,
