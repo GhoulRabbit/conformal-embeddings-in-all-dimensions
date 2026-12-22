@@ -23,7 +23,7 @@ example {n : ℕ} (hn : n = 3 ∨ n = 4) :
 
 `IsOptimalDimension n N` says that `N` is the least natural number for which the local conformal embedding statement holds in source dimension `n`. The latter quantifies over every smooth positive definite metric on an open coordinate domain and every point of that domain. It supplies a neighborhood of that point, a smooth topological embedding, and a positive smooth function relating the pullback of the Euclidean metric to the given metric.
 
-## Build and verify
+## Compilation and verification
 
 From the root of this repository, run
 
@@ -35,7 +35,7 @@ The project pins Lean 4.19.0 and its matching mathlib revision. With Elan and Gi
 
 The default build checks both proofs and their axiom audits. The audit fails on any axiom outside `propext`, `Classical.choice`, and `Quot.sound`. The build transcript and a separate import of the public theorems are in `verification/`.
 
-## The proof
+## Structure of the proof
 
 | Source dimension | Local existence | Obstruction in smaller dimension |
 | --- | --- | --- |
@@ -43,3 +43,7 @@ The default build checks both proofs and their axiom audits. The audit fails on 
 | Four | `Conformal49.verified_local_conformal49` | `Conformal49.Sharpness.polynomial_germ_lower_bound` |
 
 The two upper bounds produce smooth embeddings for arbitrary input metrics. The lower bounds exhibit metric germs for which a conformal immersion in a smaller target is impossible. Adding zero Euclidean coordinates preserves an embedding, so the four-dimensional obstruction for a three-metric excludes every smaller target as well. The file `ConformalEmbeddings.lean` assembles these results into the two least-dimension statements.
+
+## Acknowledgment
+
+I chose the questions, suggested the comparison with Long, and asked for formal verification. Astra, an AI assistant from OpenAI, developed the polynomial and Gram constructions, the analytic arguments, and the Lean implementations, and drafted this text under my direction. I take responsibility for how the claims are presented here.
